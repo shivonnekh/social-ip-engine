@@ -75,6 +75,18 @@ logging.basicConfig(
                  # silently inheriting whatever came first.
 )
 
+
+class _NoHealthChecks(logging.Filter):
+    """Render (and the keep-awake ping) call /health every few seconds: about 490 of 570 log lines an hour were
+    its 200. Any other status on /health, and every other route, is still logged."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args if isinstance(record.args, tuple) else ()
+        return not (len(args) >= 5 and args[2] == "/health" and args[4] == 200)
+
+
+logging.getLogger("uvicorn.access").addFilter(_NoHealthChecks())
+
 logger = logging.getLogger("web")
 
 ROOT = Path(__file__).resolve().parent.parent
