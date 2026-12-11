@@ -204,6 +204,7 @@ def _uses_max_completion_tokens(model: str) -> bool:
 
     Affected families:
       - gpt-5.x (gpt-5, gpt-5.4, gpt-5.4-mini, gpt-5.4-nano, ...)
+      - gpt-6.x (gpt-6-luna, ...)
       - o-series (o1, o3, o4, including mini/preview variants)
 
     Older gpt-4* models still accept `max_tokens` (and currently still
@@ -212,4 +213,4 @@ def _uses_max_completion_tokens(model: str) -> bool:
     """
     if not model:
         return False
-    return model.startswith(("gpt-5", "o1", "o3", "o4"))
+    return model.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4"))
