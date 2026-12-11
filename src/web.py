@@ -19,6 +19,7 @@ from __future__ import annotations
 import asyncio
 import hmac
 import logging
+import re
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -76,6 +77,23 @@ logging.basicConfig(
 )
 
 logger = logging.getLogger("web")
+
+
+class _RedactTokens(logging.Filter):
+    """Mask ?access_token=… in every line: httpx logs full Meta request URLs."""
+
+    _PATTERN = re.compile(r"(access_token=)[^&\s\"']+")
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        message = record.getMessage()
+        if "access_token=" in message:
+            record.msg, record.args = self._PATTERN.sub(r"\1***", message), None
+        return True
+
+
+for _handler in logging.getLogger().handlers:
+    _handler.addFilter(_RedactTokens())
+
 
 ROOT = Path(__file__).resolve().parent.parent
 DB_URL = resolve_database_url(str(ROOT / "data" / "jessica.db"))

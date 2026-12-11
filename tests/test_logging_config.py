@@ -71,3 +71,25 @@ def test_importing_web_respects_log_level_env_override():
     )
     assert result.returncode == 0, f"import failed:\n{result.stderr}"
     assert "LEVEL=WARNING" in result.stdout, result.stdout
+
+
+def test_access_tokens_are_redacted_from_every_log_line():
+    # httpx logs every request URL at INFO; Meta sends take ?access_token=…
+    # in the query, so without redaction each IG send leaked the page token
+    # into Render's log stream (seen 2026-12-11).
+    script = (
+        "import logging, os; "
+        "os.environ.setdefault('LOG_LEVEL', 'INFO'); "
+        "import src.web; "
+        "logging.getLogger('httpx').info('HTTP Request: %s %s \"%s\"', 'POST', "
+        "'https://graph.instagram.com/v23.0/1/messages?access_token=IGAAsecret123&x=1', 'HTTP/1.1 200 OK'); "
+        "logging.getLogger('web').warning('token=%s', 'access_token=EAAsecret456'); "
+        "logging.getLogger('web').info('plain %d', 7)"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, text=True, timeout=60,
+    )
+    out = result.stdout + result.stderr
+    assert "IGAAsecret123" not in out and "EAAsecret456" not in out, out[-2000:]
+    assert out.count("access_token=***") == 2, out[-2000:]
+    assert "&x=1" in out and "plain 7" in out, out[-2000:]
