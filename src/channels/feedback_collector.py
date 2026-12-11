@@ -32,7 +32,10 @@ _SYSTEM: Final[str] = (
     "You triage Instagram DMs sent to the assistant Ria. Decide if the latest "
     "user message is FEEDBACK: an opinion, suggestion, bug report, complaint or "
     "praise about Ria or AirHub Creator. Questions, greetings, small talk and "
-    "task requests are NOT feedback. Reply with strict JSON only: "
+    "task requests are NOT feedback. product: \"AirHub Creator\" only when the "
+    "message is about AirHub or building skills/SOPs; \"Ria\" for anything else "
+    "about the app or assistant (this is Ria's own account, so unnamed = Ria); "
+    "\"Other\" only when it is clearly about neither. Reply with strict JSON only: "
     '{"is_feedback": bool, "product": "Ria"|"AirHub Creator"|"Other", '
     '"kind": "Idea"|"Bug"|"Complaint"|"Praise"|"Other", '
     '"summary": "one-line English summary"}'
