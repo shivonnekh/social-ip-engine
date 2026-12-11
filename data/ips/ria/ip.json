@@ -14,6 +14,10 @@
       "dms": "persona"
     }
   },
+  "feedback": {
+    "notion_db_id": "433f2a3f-4320-81db-aa9c-d0e427b23336",
+    "model": "gpt-4o-mini"
+  },
   "content": {
     "voice_id": "elderly_man",
     "speed": 1.2,

@@ -201,7 +201,10 @@ async def lifespan(app: FastAPI):
         persona_channels = ip_registry.persona_dm_channels(ip)
         if not persona_channels:
             continue
-        agent = PersonaAgent(client=client, crm=crm, persona_path=str(ip.persona_path))
+        agent = PersonaAgent(
+            client=client, crm=crm, persona_path=str(ip.persona_path),
+            feedback=ip.feedback,
+        )
         registered_any = False
         for channel in persona_channels:
             account_id = os.environ.get(channel.user_id_env, "").strip()

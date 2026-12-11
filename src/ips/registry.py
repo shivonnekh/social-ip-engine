@@ -78,6 +78,14 @@ class ContentConfig:
 
 
 @dataclass(frozen=True)
+class FeedbackConfig:
+    """Opt-in DM feedback capture: target Notion DB + classifier model."""
+
+    notion_db_id: str
+    model: str
+
+
+@dataclass(frozen=True)
 class IPRecord:
     """Immutable, validated view of one data/ips/<id>/ip.json."""
 
@@ -89,6 +97,7 @@ class IPRecord:
     channels: Mapping[str, ChannelConfig]  # read-only (MappingProxyType)
     content: ContentConfig
     root_dir: Path  # data/ips/<id>
+    feedback: FeedbackConfig | None = None
 
     @property
     def persona_path(self) -> Path:
@@ -180,6 +189,19 @@ def _parse_content(spec: object, file: Path) -> ContentConfig:
     )
 
 
+def _parse_feedback(spec: object, file: Path) -> FeedbackConfig | None:
+    if spec is None:
+        return None
+    if not isinstance(spec, dict):
+        raise _fail(file, "field 'feedback' must be an object")
+    for key in ("notion_db_id", "model"):
+        if not isinstance(spec.get(key), str) or not spec[key].strip():
+            raise _fail(file, f"feedback.{key} must be a non-empty string")
+    return FeedbackConfig(
+        notion_db_id=spec["notion_db_id"].strip(), model=spec["model"].strip(),
+    )
+
+
 def _parse_aliases(value: object, file: Path) -> tuple[str, ...]:
     if not isinstance(value, list) or not all(isinstance(a, str) for a in value):
         raise _fail(file, "field 'aliases' must be a list of strings")
@@ -230,6 +252,7 @@ def _parse_ip(ip_dir: Path) -> IPRecord:
         channels=MappingProxyType(channels),
         content=_parse_content(_require(spec, "content", dict, file), file),
         root_dir=ip_dir,
+        feedback=_parse_feedback(spec.get("feedback"), file),
     )
 
 

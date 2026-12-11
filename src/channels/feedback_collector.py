@@ -1,0 +1,158 @@
+"""Collect product feedback from DMs into a Notion database.
+
+One small LLM call decides whether an inbound DM is feedback about the
+product; if so a row lands in the configured Notion DB. Runs entirely in a
+background task so the DM reply is never delayed or altered by it.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import re
+from collections import OrderedDict
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Final, Sequence
+
+from src.ips.registry import FeedbackConfig
+
+logger = logging.getLogger("channels.feedback")
+
+PRODUCTS: Final[frozenset[str]] = frozenset({"Ria", "AirHub Creator", "Other"})
+KINDS: Final[frozenset[str]] = frozenset({"Idea", "Bug", "Complaint", "Praise", "Other"})
+CHANNEL_DM: Final[str] = "Instagram DM"
+MESSAGE_LIMIT: Final[int] = 1900
+_CLASSIFY_MAX_TOKENS: Final[int] = 600  # headroom for reasoning models
+_RECENT_TURNS: Final[int] = 4
+_MAX_SEEN: Final[int] = 2000
+
+_SYSTEM: Final[str] = (
+    "You triage Instagram DMs sent to the assistant Ria. Decide if the latest "
+    "user message is FEEDBACK: an opinion, suggestion, bug report, complaint or "
+    "praise about Ria or AirHub Creator. Questions, greetings, small talk and "
+    "task requests are NOT feedback. Reply with strict JSON only: "
+    '{"is_feedback": bool, "product": "Ria"|"AirHub Creator"|"Other", '
+    '"kind": "Idea"|"Bug"|"Complaint"|"Praise"|"Other", '
+    '"summary": "one-line English summary"}'
+)
+
+
+@dataclass(frozen=True)
+class Verdict:
+    product: str
+    kind: str
+    summary: str
+
+
+def _parse_verdict(raw: str) -> Verdict | None:
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", (raw or "").strip())
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        logger.warning("[feedback] classifier returned invalid JSON: %.120r", raw)
+        return None
+    if not isinstance(data, dict):
+        logger.warning("[feedback] classifier JSON is not an object")
+        return None
+    if data.get("is_feedback") is not True:
+        return None
+    product, kind = data.get("product"), data.get("kind")
+    summary = str(data.get("summary") or "").strip()
+    if product not in PRODUCTS or kind not in KINDS or not summary:
+        logger.warning("[feedback] classifier verdict rejected: %.200r", data)
+        return None
+    return Verdict(product=product, kind=kind, summary=summary[:200])
+
+
+async def classify(
+    client, model: str, user_message: str, recent_turns: Sequence[tuple[str, str]],
+) -> Verdict | None:
+    """Verdict when the message is product feedback, else None (never raises)."""
+    context = "\n".join(f"{role}: {text}" for role, text in recent_turns[-_RECENT_TURNS:])
+    prompt = f"Recent turns:\n{context}\n\nLatest user message:\n{user_message}"
+    try:
+        resp = await client.messages.create(
+            model=model, max_tokens=_CLASSIFY_MAX_TOKENS, system=_SYSTEM,
+            messages=[{"role": "user", "content": prompt}],
+        )
+    except Exception:  # noqa: BLE001
+        logger.warning("[feedback] classifier call failed", exc_info=True)
+        return None
+    raw = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
+    return _parse_verdict(raw)
+
+
+def _notion_post(path: str, body: dict) -> dict:
+    from src.notion_sync import _ncall
+    return _ncall("POST", path, body)
+
+
+def _text(value: str) -> list[dict]:
+    return [{"text": {"content": value}}]
+
+
+def _page_body(db_id: str, verdict: Verdict, message: str, sender: str, received_at: str) -> dict:
+    return {
+        "parent": {"database_id": db_id},
+        "properties": {
+            "Summary": {"title": _text(verdict.summary)},
+            "Message": {"rich_text": _text(message[:MESSAGE_LIMIT])},
+            "Product": {"select": {"name": verdict.product}},
+            "Kind": {"select": {"name": verdict.kind}},
+            "Status": {"select": {"name": "New"}},
+            "Channel": {"select": {"name": CHANNEL_DM}},
+            "Sender": {"rich_text": _text(sender)},
+            "Received": {"date": {"start": received_at}},
+        },
+    }
+
+
+async def record(db_id: str, verdict: Verdict, message: str, sender: str, received_at: str) -> None:
+    """Create the Notion row (blocking HTTP runs off the event loop)."""
+    body = _page_body(db_id, verdict, message, sender, received_at)
+    await asyncio.to_thread(_notion_post, "/pages", body)
+
+
+_tasks: set[asyncio.Task] = set()
+_seen_ids: OrderedDict[str, None] = OrderedDict()
+
+
+def _remember(message_id: str) -> bool:
+    """True when this id is new (and now remembered); False for a retry."""
+    if message_id in _seen_ids:
+        return False
+    _seen_ids[message_id] = None
+    while len(_seen_ids) > _MAX_SEEN:
+        _seen_ids.popitem(last=False)
+    return True
+
+
+async def _capture(client, config, crm_key, user_message, recent_turns, received_at) -> None:
+    try:
+        verdict = await classify(client, config.model, user_message, recent_turns)
+        if verdict is None:
+            return
+        await record(config.notion_db_id, verdict, user_message, crm_key, received_at)
+        logger.info("[feedback] recorded %s/%s from %s", verdict.product, verdict.kind, crm_key)
+    except Exception:  # noqa: BLE001
+        logger.exception("[feedback] capture failed for %s", crm_key)
+
+
+def schedule_capture(
+    client, config: FeedbackConfig, *, crm_key: str, user_message: str,
+    recent_turns: Sequence[tuple[str, str]], message_id: str | None,
+) -> None:
+    """Fire-and-forget capture. Never raises, never blocks the caller."""
+    try:
+        if message_id and not _remember(message_id):
+            return
+        received_at = datetime.now(timezone.utc).isoformat()
+        task = asyncio.create_task(
+            _capture(client, config, crm_key, user_message, tuple(recent_turns), received_at)
+        )
+        _tasks.add(task)
+        task.add_done_callback(_tasks.discard)
+    except Exception:  # noqa: BLE001
+        logger.exception("[feedback] could not schedule capture for %s", crm_key)
