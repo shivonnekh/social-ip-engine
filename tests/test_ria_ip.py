@@ -37,3 +37,16 @@ def test_ria_keyword_rules_scoped_to_ria_only():
     assert rule is not None and "https://ria.com.ai" in rule.dm_text
     other = comment_rules.match("INVITE me", account_id="27252162571115149")
     assert other is None or "ria.com.ai" not in other.dm_text
+
+
+def test_gpt6_models_use_max_completion_tokens():
+    from src.llm import _uses_max_completion_tokens
+    assert _uses_max_completion_tokens("gpt-6-luna")
+    assert not _uses_max_completion_tokens("gpt-4o-mini")
+
+
+def test_ria_persona_runs_on_gpt6_luna_with_reasoning_headroom():
+    import json
+    persona = json.loads(registry.get("ria").persona_path.read_text(encoding="utf-8"))
+    assert persona["model"] == "gpt-6-luna"
+    assert persona["max_tokens"] >= 1000
