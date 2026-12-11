@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Final, Sequence
 
+from src.channels import meta_client
 from src.ips.registry import FeedbackConfig
 
 logger = logging.getLogger("channels.feedback")
@@ -132,12 +133,27 @@ def _remember(message_id: str) -> bool:
     return True
 
 
+async def _sender_label(config: FeedbackConfig, crm_key: str) -> str:
+    """"@username (ig_<id>)" when Instagram tells us the handle, else the key."""
+    if not (crm_key.startswith("ig_") and config.ig_account_id):
+        return crm_key
+    try:
+        username = await meta_client.get_ig_username(
+            crm_key[len("ig_"):], account_id=config.ig_account_id,
+        )
+    except Exception:  # noqa: BLE001
+        logger.warning("[feedback] username lookup failed for %s", crm_key, exc_info=True)
+        return crm_key
+    return f"@{username} ({crm_key})" if username else crm_key
+
+
 async def _capture(client, config, crm_key, user_message, recent_turns, received_at) -> None:
     try:
         verdict = await classify(client, config.model, user_message, recent_turns)
         if verdict is None:
             return
-        await record(config.notion_db_id, verdict, user_message, crm_key, received_at)
+        sender = await _sender_label(config, crm_key)
+        await record(config.notion_db_id, verdict, user_message, sender, received_at)
         logger.info("[feedback] recorded %s/%s from %s", verdict.product, verdict.kind, crm_key)
     except Exception:  # noqa: BLE001
         logger.exception("[feedback] capture failed for %s", crm_key)

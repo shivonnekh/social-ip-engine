@@ -322,6 +322,36 @@ async def get_comment_from(
     return from_id, from_username
 
 
+async def get_ig_username(igsid: str, *, account_id: str) -> str:
+    """GET /{igsid}?fields=username with the account's own token. Read-only.
+
+    Returns "" on any failure (missing token, transport error, non-200,
+    non-JSON, no username) — callers fall back to the scoped id.
+    """
+    creds = _creds("instagram", account_id)
+    if not creds.token:
+        logger.warning("[meta] missing instagram token — cannot look up %s", igsid)
+        return ""
+    try:
+        async with httpx.AsyncClient(timeout=_BACKFILL_TIMEOUT_S) as client:
+            resp = await client.get(
+                _graph_url("instagram", igsid),
+                params={"fields": "username", "access_token": creds.token},
+            )
+    except httpx.HTTPError as exc:
+        logger.warning("[meta] username lookup transport error for %s: %s", igsid, exc)
+        return ""
+    if resp.status_code != 200:
+        logger.warning("[meta] username lookup HTTP %d for %s: %s",
+                       resp.status_code, igsid, resp.text[:200])
+        return ""
+    try:
+        return str(resp.json().get("username") or "").strip()
+    except (json.JSONDecodeError, ValueError, AttributeError):
+        logger.warning("[meta] username lookup for %s returned non-JSON", igsid)
+        return ""
+
+
 async def list_comments(
     media_id: str, *, platform: Platform = "instagram", account_id: str | None = None,
 ) -> list[dict]:
