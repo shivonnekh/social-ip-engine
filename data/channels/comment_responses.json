@@ -1034,5 +1034,25 @@
     "image_urls": [
       "https://tcm-jessica.onrender.com/media/guides/liver-page-1.png"
     ]
+  },
+  {
+    "keyword": "invite",
+    "language": "en",
+    "accounts": [
+      "17841450970892002"
+    ],
+    "dm_text": "Hi! I'm Ria's front desk 👋 Thanks for commenting.\n\nRia is a personal AI assistant that turns your to-dos into done — on WhatsApp, in the app and in your browser.\n\nTry her here: https://ria.com.ai ✨\n\nHave a question about what she can do? Reply here 👇",
+    "public_ack": "Sent you the link to try Ria — check your DM! ✨",
+    "use_agent": false
+  },
+  {
+    "keyword": "try ria",
+    "language": "en",
+    "accounts": [
+      "17841450970892002"
+    ],
+    "dm_text": "Hi! I'm Ria's front desk 👋 Thanks for commenting.\n\nRia is a personal AI assistant that turns your to-dos into done — on WhatsApp, in the app and in your browser.\n\nTry her here: https://ria.com.ai ✨\n\nHave a question about what she can do? Reply here 👇",
+    "public_ack": "Sent you the link to try Ria — check your DM! ✨",
+    "use_agent": false
   }
 ]

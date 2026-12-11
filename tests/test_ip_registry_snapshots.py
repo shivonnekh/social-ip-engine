@@ -27,21 +27,25 @@ import pytest
 
 JACKIE_IG_ID = "27252162571115149"  # jackiechan.tcm
 CHLOE_IG_ID = "17841424706900394"   # chloechan.cccc
+RIA_IG_ID = "17841450970892002"  # riapersonalai (placeholder until real id)
 
 EXPECTED_ACCOUNT_LANGUAGE = {
     JACKIE_IG_ID: "en",
     CHLOE_IG_ID: "yue",
+    RIA_IG_ID: "en",
 }
 
 EXPECTED_IP_ACCOUNT = {
     "jackie": (JACKIE_IG_ID, "en"),
     "chloe": (CHLOE_IG_ID, "yue"),
     "jessica": (CHLOE_IG_ID, "yue"),  # legacy alias for chloe
+    "ria": (RIA_IG_ID, "en"),
 }
 
 # Per-account credential env var overrides (meta_client).
 EXPECTED_ACCOUNT_CREDS_ENV = {
     JACKIE_IG_ID: ("IG_PAGE_ACCESS_TOKEN_JACKIE", "IG_USER_ID_JACKIE"),
+    RIA_IG_ID: ("IG_PAGE_ACCESS_TOKEN_RIA", "IG_USER_ID_RIA"),
 }
 # Platform defaults (used when no per-account override exists).
 EXPECTED_PLATFORM_CREDS_ENV = {
@@ -132,6 +136,7 @@ def test_account_language_gate_covers_every_registered_account(rules_file):
         ("Jackie", EXPECTED_IP_ACCOUNT["jackie"]),
         ("Chloe 陳芷晴 (chloechan.cccc)", EXPECTED_IP_ACCOUNT["chloe"]),
         ("Jessica (心宜中醫)", EXPECTED_IP_ACCOUNT["jessica"]),
+        ("Ria (riapersonalai)", EXPECTED_IP_ACCOUNT["ria"]),
         ("Dr Somebody Else", None),
         ("", None),
     ],
@@ -164,6 +169,8 @@ def creds_env(monkeypatch):
         "FB_PAGE_ID": "uid-fb-default",
         "IG_PAGE_ACCESS_TOKEN_JACKIE": "tok-jackie",
         "IG_USER_ID_JACKIE": "uid-jackie",
+        "IG_PAGE_ACCESS_TOKEN_RIA": "tok-ria",
+        "IG_USER_ID_RIA": "uid-ria",
     }
     for var, value in values.items():
         monkeypatch.setenv(var, value)

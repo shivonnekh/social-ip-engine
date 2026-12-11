@@ -33,9 +33,9 @@ CHLOE_IG_ID = "17841424706900394"
 # ---------------------------------------------------------------------------
 
 
-def test_all_ips_returns_jackie_and_chloe():
+def test_all_ips_returns_jackie_chloe_and_ria():
     ids = sorted(ip.id for ip in registry.all_ips())
-    assert ids == ["chloe", "jackie"]
+    assert ids == ["chloe", "jackie", "ria"]
 
 
 def test_get_returns_frozen_records():
