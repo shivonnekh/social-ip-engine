@@ -30,7 +30,7 @@ from datetime import datetime
 from collections import OrderedDict
 from typing import Callable, Final
 
-from src.channels import comment_rules, meta_client, unmatched_comment
+from src.channels import bot_guard, comment_rules, meta_client, unmatched_comment
 from src.channels.chloe_agent import _is_pure_greeting
 from src.channels.meta_events import (
     IncomingComment,
@@ -573,6 +573,9 @@ async def _should_send_canned_for_dm(
 async def _dispatch_dm(dm: IncomingDM, pipeline: JessicaPipeline) -> None:
     """Reply to a (possibly merged) DM. Routes to Chloe when registered;
     otherwise falls back to the Jessica pipeline. Text + images interleave."""
+    if await bot_guard.should_mute(getattr(pipeline, "_crm", None), dm):
+        return
+
     if await _send_pending_guide_images(dm, pipeline):
         return
 

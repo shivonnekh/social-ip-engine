@@ -38,6 +38,7 @@ class _Pending:
     last_activity: float
     fragments: list[str] = field(default_factory=list)
     last_message_id: str = ""
+    last_timestamp: int = 0
 
 
 class MergeBuffer:
@@ -76,6 +77,7 @@ class MergeBuffer:
         buf.fragments.append(dm.text.strip())
         buf.last_message_id = dm.message_id or buf.last_message_id
         buf.last_activity = now
+        buf.last_timestamp = dm.timestamp or buf.last_timestamp
 
         if first:
             self._spawn(self._flush(key))
@@ -106,7 +108,7 @@ class MergeBuffer:
                 recipient_id=buf.recipient_id,
                 text="\n".join(buf.fragments),
                 message_id=buf.last_message_id,
-                timestamp=0,
+                timestamp=buf.last_timestamp,
             )
             logger.info(
                 "[merge] flushing %s — %d fragment(s)", key, len(buf.fragments)
