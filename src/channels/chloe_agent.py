@@ -31,6 +31,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Final
 
+from src.channels import feedback_collector
 from src.crm.models import ConversationMessage
 
 logger = logging.getLogger("channels.chloe")
@@ -96,13 +97,17 @@ class PersonaAgent:
     ``persona_path``, or the Chloe default) is the only thing that varies.
     """
 
-    def __init__(self, client, crm, *, persona_path: str | None = None) -> None:
+    def __init__(
+        self, client, crm, *, persona_path: str | None = None,
+        feedback: feedback_collector.FeedbackConfig | None = None,
+    ) -> None:
         # client: src.llm.LLMClient ; crm: CRM repo (same instance as pipeline)
         # persona_path: override the persona JSON (defaults to CHLOE_PERSONA_PATH env / chloe.json)
         self._client = client
         self._crm = crm
         self._persona_path = persona_path  # None → use global default
         self._consult = None  # consultation layer removed
+        self._feedback = feedback  # None → this IP does not collect feedback
 
     def _persona(self) -> ChloePersona:
         """Load and return the active persona (cached by mtime)."""
@@ -170,10 +175,32 @@ class PersonaAgent:
         cap = len(persona.greeting_bubbles) + persona.max_bubbles
         bubbles = [b for b in bubbles if b.strip()][: max(1, cap)]
 
+        if need_llm:
+            self._capture_feedback(crm_key, user_message, history, message_id)
+
         # 4. Persist both sides to CRM (best-effort).
         await self._persist(crm_key, user_message, bubbles, message_id)
 
         return ChloeReply(bubbles=bubbles, media=media)
+
+    def _capture_feedback(
+        self, crm_key: str, user_message: str,
+        history: list[ConversationMessage], message_id: str | None,
+    ) -> None:
+        if self._feedback is None:
+            return
+        turns = tuple(
+            ("user" if getattr(m, "role", "user") == "user" else "assistant",
+             getattr(m, "content", ""))
+            for m in history[-_HISTORY_WINDOW:]
+        )
+        try:
+            feedback_collector.schedule_capture(
+                self._client, self._feedback, crm_key=crm_key,
+                user_message=user_message, recent_turns=turns, message_id=message_id,
+            )
+        except Exception:  # noqa: BLE001
+            logger.exception("[chloe] feedback capture hook failed for %s", crm_key)
 
     async def _generate(
         self,
