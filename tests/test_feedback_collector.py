@@ -103,7 +103,8 @@ async def test_record_posts_exact_payload(monkeypatch):
 
 # --- schedule_capture -------------------------------------------------------
 
-CFG = fc.FeedbackConfig(notion_db_id=DB, model="gpt-4o-mini")
+RIA_IG = "17841450970892002"
+CFG = fc.FeedbackConfig(notion_db_id=DB, model="gpt-4o-mini", ig_account_id=RIA_IG)
 
 
 @pytest.fixture(autouse=True)
@@ -265,3 +266,77 @@ async def test_agent_reply_not_delayed_by_hanging_capture(monkeypatch):
     for t in list(fc._tasks):
         t.cancel()
     await asyncio.gather(*list(fc._tasks), return_exceptions=True)
+
+
+# --- sender username --------------------------------------------------------
+
+def _capture_with_lookup(monkeypatch, client, lookup):
+    rec, asked = [], []
+
+    async def fake_record(db_id, verdict, message, sender, received_at):
+        rec.append(sender)
+
+    async def fake_lookup(igsid, *, account_id):
+        asked.append((igsid, account_id))
+        return await lookup()
+    monkeypatch.setattr(fc, "record", fake_record)
+    monkeypatch.setattr(fc.meta_client, "get_ig_username", fake_lookup)
+    fc.schedule_capture(client, CFG, crm_key="ig_555", user_message="nice",
+                        recent_turns=[], message_id=None)
+    return rec, asked
+
+
+@pytest.mark.asyncio
+async def test_sender_shows_username_and_id(monkeypatch):
+    async def found():
+        return "shiv"
+    rec, asked = _capture_with_lookup(monkeypatch, _Client(GOOD), found)
+    await _drain()
+    assert asked == [("555", RIA_IG)]
+    assert rec == ["@shiv (ig_555)"]
+
+
+@pytest.mark.asyncio
+async def test_sender_falls_back_to_id_when_lookup_empty(monkeypatch):
+    async def empty():
+        return ""
+    rec, _ = _capture_with_lookup(monkeypatch, _Client(GOOD), empty)
+    await _drain()
+    assert rec == ["ig_555"]
+
+
+@pytest.mark.asyncio
+async def test_sender_falls_back_to_id_when_lookup_raises(monkeypatch):
+    async def boom():
+        raise RuntimeError("graph down")
+    rec, _ = _capture_with_lookup(monkeypatch, _Client(GOOD), boom)
+    await _drain()
+    assert rec == ["ig_555"]
+
+
+@pytest.mark.asyncio
+async def test_no_lookup_when_not_feedback(monkeypatch):
+    async def found():
+        return "shiv"
+    not_fb = json.dumps({"is_feedback": False, "product": "Ria", "kind": "Other", "summary": "q"})
+    rec, asked = _capture_with_lookup(monkeypatch, _Client(not_fb), found)
+    await _drain()
+    assert rec == [] and asked == []
+
+
+@pytest.mark.asyncio
+async def test_no_lookup_for_non_instagram_key(monkeypatch):
+    rec, asked = [], []
+
+    async def fake_record(db_id, verdict, message, sender, received_at):
+        rec.append(sender)
+
+    async def fake_lookup(igsid, *, account_id):
+        asked.append(igsid)
+        return "x"
+    monkeypatch.setattr(fc, "record", fake_record)
+    monkeypatch.setattr(fc.meta_client, "get_ig_username", fake_lookup)
+    fc.schedule_capture(_Client(GOOD), CFG, crm_key="fb_9", user_message="nice",
+                        recent_turns=[], message_id=None)
+    await _drain()
+    assert rec == ["fb_9"] and asked == []

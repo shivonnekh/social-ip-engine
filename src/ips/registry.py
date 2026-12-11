@@ -83,6 +83,7 @@ class FeedbackConfig:
 
     notion_db_id: str
     model: str
+    ig_account_id: str = ""  # the IP's IG account, for sender @username lookups
 
 
 @dataclass(frozen=True)
@@ -189,7 +190,7 @@ def _parse_content(spec: object, file: Path) -> ContentConfig:
     )
 
 
-def _parse_feedback(spec: object, file: Path) -> FeedbackConfig | None:
+def _parse_feedback(spec: object, file: Path, ig_account_id: str = "") -> FeedbackConfig | None:
     if spec is None:
         return None
     if not isinstance(spec, dict):
@@ -199,6 +200,7 @@ def _parse_feedback(spec: object, file: Path) -> FeedbackConfig | None:
             raise _fail(file, f"feedback.{key} must be a non-empty string")
     return FeedbackConfig(
         notion_db_id=spec["notion_db_id"].strip(), model=spec["model"].strip(),
+        ig_account_id=ig_account_id,
     )
 
 
@@ -252,7 +254,10 @@ def _parse_ip(ip_dir: Path) -> IPRecord:
         channels=MappingProxyType(channels),
         content=_parse_content(_require(spec, "content", dict, file), file),
         root_dir=ip_dir,
-        feedback=_parse_feedback(spec.get("feedback"), file),
+        feedback=_parse_feedback(
+            spec.get("feedback"), file,
+            channels["instagram"].account_id if "instagram" in channels else "",
+        ),
     )
 
 
