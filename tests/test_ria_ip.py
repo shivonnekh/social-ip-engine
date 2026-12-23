@@ -113,3 +113,13 @@ def test_ria_never_interviews_and_invites_listing_or_feedback():
     assert "then ask about their business" not in j["system_prompt"]
     assert "feedback or comment" in j["greeting_bubbles"][-1]
     assert "?" not in j["greeting_bubbles"][-1]
+
+
+def test_ria_quotes_the_pro_price_and_only_its_real_benefits():
+    """Shivonne, 2026-12-23: RiaBiz Pro is US$1 a month, US$12 a year. Benefits match what the plan unlocks (plan.py)."""
+    prompt = _persona_json()["system_prompt"]
+    assert "only US$1 a month, billed as US$12 for a full year" in prompt
+    assert "up to 100 customers every month" in prompt
+    assert "don't have the exact price" not in prompt
+    for not_in_pro in ("rival suggestions", "priority onboarding", "own photos"):
+        assert not_in_pro not in prompt
