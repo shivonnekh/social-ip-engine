@@ -1036,23 +1036,43 @@
     ]
   },
   {
+    "keyword": "riabiz",
+    "language": "en",
+    "accounts": [
+      "17841450970892002"
+    ],
+    "dm_text": "Hi! Thanks for commenting 👋\n\nRiaBiz gives your business a free page that customers and AI assistants like ChatGPT can read, with your services, prices and hours.\n\nList yours free: https://riabiz.ai/welcome\n\nQuestions about your business? Reply here 👇",
+    "public_ack": "Sent you the link to list your business — check your DM! ✨",
+    "use_agent": false
+  },
+  {
+    "keyword": "get listed",
+    "language": "en",
+    "accounts": [
+      "17841450970892002"
+    ],
+    "dm_text": "Hi! Thanks for commenting 👋\n\nRiaBiz gives your business a free page that customers and AI assistants like ChatGPT can read, with your services, prices and hours.\n\nList yours free: https://riabiz.ai/welcome\n\nQuestions about your business? Reply here 👇",
+    "public_ack": "Sent you the link to list your business — check your DM! ✨",
+    "use_agent": false
+  },
+  {
+    "keyword": "上架",
+    "language": "en",
+    "accounts": [
+      "17841450970892002"
+    ],
+    "dm_text": "你好！多謝留言 👋\n\nRiaBiz 幫你間舖開一個免費專頁，客人同 ChatGPT 呢類 AI 助手都睇到你嘅服務、價錢同營業時間。\n\n免費上架：https://riabiz.ai/welcome\n\n有問題可以直接喺度問 👇",
+    "public_ack": "已經私訊你上架連結 ✨",
+    "use_agent": false
+  },
+  {
     "keyword": "invite",
     "language": "en",
     "accounts": [
       "17841450970892002"
     ],
-    "dm_text": "Hi! I'm Ria's front desk 👋 Thanks for commenting.\n\nRia is a personal AI assistant that turns your to-dos into done — on WhatsApp, in the app and in your browser.\n\nTry her here: https://ria.com.ai ✨\n\nHave a question about what she can do? Reply here 👇",
-    "public_ack": "Sent you the link to try Ria — check your DM! ✨",
-    "use_agent": false
-  },
-  {
-    "keyword": "try ria",
-    "language": "en",
-    "accounts": [
-      "17841450970892002"
-    ],
-    "dm_text": "Hi! I'm Ria's front desk 👋 Thanks for commenting.\n\nRia is a personal AI assistant that turns your to-dos into done — on WhatsApp, in the app and in your browser.\n\nTry her here: https://ria.com.ai ✨\n\nHave a question about what she can do? Reply here 👇",
-    "public_ack": "Sent you the link to try Ria — check your DM! ✨",
+    "dm_text": "Hi! Thanks for commenting 👋\n\nRiaBiz gives your business a free page that customers and AI assistants like ChatGPT can read, with your services, prices and hours.\n\nList yours free: https://riabiz.ai/welcome\n\nQuestions about your business? Reply here 👇",
+    "public_ack": "Sent you the link to list your business — check your DM! ✨",
     "use_agent": false
   }
 ]
