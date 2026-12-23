@@ -440,6 +440,33 @@ class CRMRepoPG:
             )
         return int(val or 0)
 
+    # ---------------------------------------------------------------
+    # Open conversations (channels/conversation_digest.py)
+    # ---------------------------------------------------------------
+
+    async def open_conversation(self, phone: str, account_id: str, opened_at: datetime) -> None:
+        async with self._pool.acquire() as conn:
+            await conn.execute(
+                "INSERT INTO open_conversations (phone, account_id, opened_at) VALUES ($1, $2, $3) "
+                "ON CONFLICT (phone) DO NOTHING",
+                phone, account_id, opened_at.isoformat(),
+            )
+
+    async def list_open_conversations(self, account_id: str) -> list[tuple[str, datetime]]:
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT phone, opened_at FROM open_conversations WHERE account_id = $1 ORDER BY opened_at",
+                account_id,
+            )
+        return [(r["phone"], datetime.fromisoformat(r["opened_at"])) for r in rows]
+
+    async def close_conversation(self, phone: str, opened_at: datetime) -> None:
+        async with self._pool.acquire() as conn:
+            await conn.execute(
+                "DELETE FROM open_conversations WHERE phone = $1 AND opened_at = $2",
+                phone, opened_at.isoformat(),
+            )
+
     async def get_messages_since(
         self,
         phone: str,

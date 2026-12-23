@@ -107,3 +107,11 @@ CREATE TABLE IF NOT EXISTS webhook_events (
 
 CREATE INDEX IF NOT EXISTS idx_webhook_events_kind_seen
     ON webhook_events(kind, first_seen_at DESC);
+
+-- Conversations waiting to be reported once they go quiet
+-- (channels/conversation_digest.py). opened_at is naive UTC like messages.at.
+CREATE TABLE IF NOT EXISTS open_conversations (
+    phone       TEXT PRIMARY KEY,
+    account_id  TEXT NOT NULL,
+    opened_at   TEXT NOT NULL
+);
