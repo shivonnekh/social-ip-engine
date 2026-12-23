@@ -82,11 +82,11 @@ logger = logging.getLogger("web")
 class _RedactTokens(logging.Filter):
     """Mask ?access_token=… in every line: httpx logs full Meta request URLs."""
 
-    _PATTERN = re.compile(r"(access_token=)[^&\s\"']+")
+    _PATTERN = re.compile(r"(access_token=|dock\.bobwork\.ai/)[^&\s\"']+")
 
     def filter(self, record: logging.LogRecord) -> bool:
         message = record.getMessage()
-        if "access_token=" in message:
+        if self._PATTERN.search(message):
             record.msg, record.args = self._PATTERN.sub(r"\1***", message), None
         return True
 
