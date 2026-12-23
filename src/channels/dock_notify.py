@@ -1,4 +1,4 @@
-"""Tell the team's Dock group that an Instagram DM needs a person.
+"""Tell the team's Dock group about a finished Instagram conversation.
 
 Off until ``DOCK_NOTIFY_WEBHOOK`` holds the group's incoming webhook URL. That
 URL is a secret: it is never logged (see ``web._RedactTokens``), nor is any
@@ -17,7 +17,6 @@ logger = logging.getLogger("channels.dock_notify")
 
 WEBHOOK_ENV: Final[str] = "DOCK_NOTIFY_WEBHOOK"
 _HOOK_PREFIX: Final[str] = "https://dock.bobwork.ai/"
-_MESSAGE_LIMIT: Final[int] = 500
 _TIMEOUT_S: Final[float] = 10.0
 
 
@@ -26,16 +25,12 @@ def _inert(text: str) -> str:
     return text.replace("@", "@\u200b")
 
 
-def build_text(*, summary: str, kind: str, message: str, sender: str) -> str:
-    quoted = message.strip()
-    if len(quoted) > _MESSAGE_LIMIT:
-        quoted = quoted[:_MESSAGE_LIMIT] + "…"
+def build_text(*, headline: str, kind: str, brief: str, sender: str, link: str) -> str:
     return "\n".join((
-        f"New RiaBiz message on Instagram ({kind})",
+        f"RiaBiz on Instagram ({kind}): {_inert(headline)}",
         f"From: {_inert(sender)}",
-        f"Summary: {_inert(summary)}",
-        f"They wrote: {_inert(quoted)}",
-        "All messages: https://airhub.ria.com.ai/feedback",
+        _inert(brief),
+        f"Full chat: {link}",
     ))
 
 

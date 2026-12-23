@@ -544,6 +544,32 @@ class CRMRepo:
         row = await cur.fetchone()
         return int(row["cnt"]) if row else 0
 
+    # ---------------------------------------------------------------
+    # Open conversations (channels/conversation_digest.py)
+    # ---------------------------------------------------------------
+
+    async def open_conversation(self, phone: str, account_id: str, opened_at: datetime) -> None:
+        await self._db.execute(
+            "INSERT INTO open_conversations (phone, account_id, opened_at) VALUES (?, ?, ?) "
+            "ON CONFLICT (phone) DO NOTHING",
+            (phone, account_id, opened_at.isoformat()),
+        )
+        await self._db.commit()
+
+    async def list_open_conversations(self, account_id: str) -> list[tuple[str, datetime]]:
+        cur = await self._db.execute(
+            "SELECT phone, opened_at FROM open_conversations WHERE account_id = ? ORDER BY opened_at",
+            (account_id,),
+        )
+        return [(r["phone"], datetime.fromisoformat(r["opened_at"])) for r in await cur.fetchall()]
+
+    async def close_conversation(self, phone: str, opened_at: datetime) -> None:
+        await self._db.execute(
+            "DELETE FROM open_conversations WHERE phone = ? AND opened_at = ?",
+            (phone, opened_at.isoformat()),
+        )
+        await self._db.commit()
+
     async def get_messages_since(
         self,
         phone: str,

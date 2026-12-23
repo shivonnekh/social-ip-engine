@@ -41,6 +41,7 @@ from src.tools.kb_indexer import index_kb
 from src.tools.kb_search import KBSearch
 from src.tools.vector_store import VectorStore
 from src.trace.writer import TraceWriter
+from src.channels import conversation_digest
 from src.channels.facebook import router as facebook_router
 from src.channels.facebook import set_pipeline as set_fb_pipeline
 from src.channels.instagram import router as instagram_router
@@ -243,6 +244,10 @@ async def lifespan(app: FastAPI):
             setattr(app.state, f"{ip.id}_agent", agent)
 
     background_tasks: list[asyncio.Task] = []
+    background_tasks.extend(
+        asyncio.create_task(conversation_digest.start_loop(client, crm, ip.feedback))
+        for ip in ip_registry.all_ips() if ip.active and ip.feedback is not None
+    )
 
     # IG comment reconciliation sweep — defense-in-depth backstop for the
     # 2026-07-06/07 anxiety-comment class of bug (Meta silently omitting

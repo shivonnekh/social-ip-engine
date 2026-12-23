@@ -8,7 +8,6 @@ import httpx
 import pytest
 
 from src.channels import dock_notify as dn
-from src.channels import feedback_collector as fc
 
 URL = "https://dock.bobwork.ai/open-apis/bot/v2/hook/s3cret"
 
@@ -19,8 +18,8 @@ def _fake_dock(monkeypatch, handler):
 
 
 def test_text_has_what_a_teammate_needs_and_cannot_tag_people():
-    text = dn.build_text(summary="Left a number", kind="Other", message="@all +852 9123 4567", sender="@owner (ig_1)")
-    assert "+852 9123 4567" in text and "owner (ig_1)" in text and "@all" not in text
+    text = dn.build_text(headline="Wants a page @all", kind="Question", brief="WhatsApp: +85291234567", sender="@owner (ig_1)", link="https://notion.so/x")
+    assert "Full chat: https://notion.so/x" in text and "WhatsApp: +85291234567" in text and "owner (ig_1)" in text and "@all" not in text
 
 
 @pytest.mark.asyncio
@@ -46,29 +45,13 @@ async def test_reports_what_dock_answered(monkeypatch, status, body, ok):
 
 
 @pytest.mark.asyncio
-async def test_a_dead_dock_still_saves_the_row(monkeypatch):
+async def test_a_dead_dock_never_raises(monkeypatch):
     def down(_r):
         raise httpx.ConnectError("down")
 
-    async def no_feedback(*_a, **_k):
-        return None
-
-    async def label(*_a, **_k):
-        return "owner"
-
-    rows = []
-
-    async def record(*args):
-        rows.append(args)
-
     monkeypatch.setenv(dn.WEBHOOK_ENV, URL)
     _fake_dock(monkeypatch, down)
-    monkeypatch.setattr(fc, "classify", no_feedback)
-    monkeypatch.setattr(fc, "_sender_label", label)
-    monkeypatch.setattr(fc, "record", record)
-    config = type("C", (), {"model": "m", "notion_db_id": "db", "ig_account_id": "1"})()
-    await fc._capture(None, config, "ig_1", "+852 9123 4567", (), "2026-12-23T00:00:00Z")
-    assert len(rows) == 1
+    assert await dn.notify("hi") is False
 
 
 def test_webhook_url_is_masked_in_logs():
