@@ -16,7 +16,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Final, Sequence
 
-from src.channels import meta_client
+from src.channels import dock_notify, meta_client
 from src.ips.registry import FeedbackConfig
 
 logger = logging.getLogger("channels.feedback")
@@ -178,6 +178,9 @@ async def _capture(client, config, crm_key, user_message, recent_turns, received
         if verdict is None:
             return
         sender = await _sender_label(config, crm_key)
+        await dock_notify.notify(dock_notify.build_text(
+            summary=verdict.summary, kind=verdict.kind, message=user_message, sender=sender,
+        ))
         await record(config.notion_db_id, verdict, user_message, sender, received_at)
         logger.info("[feedback] recorded %s/%s from %s", verdict.product, verdict.kind, crm_key)
     except Exception:  # noqa: BLE001
