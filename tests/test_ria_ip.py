@@ -104,3 +104,12 @@ def test_riabiz_keywords_do_not_fire_on_ordinary_words_or_other_accounts():
     assert comment_rules.match("listen to this playlist", account_id=RIA_IG_ID) is None
     other = comment_rules.match("riabiz", account_id="27252162571115149")
     assert other is None or "riabiz.ai" not in other.dm_text
+
+
+def test_ria_never_interviews_and_invites_listing_or_feedback():
+    """Shivonne, 2026-12-23: no "What kind of business do you run?"; invite them to list or leave a comment."""
+    j = _persona_json()
+    assert "Do not ask questions back" in j["system_prompt"]
+    assert "then ask about their business" not in j["system_prompt"]
+    assert "feedback or comment" in j["greeting_bubbles"][-1]
+    assert "?" not in j["greeting_bubbles"][-1]
