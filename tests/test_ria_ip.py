@@ -19,7 +19,7 @@ def test_ria_persona_loads_with_greeting_and_link_policy():
     ip = registry.get("ria")
     persona = _load_persona(str(ip.persona_path), ip.persona_path.stat().st_mtime)
     assert 2 <= len(persona.greeting_bubbles) <= 3
-    assert "ria.com.ai" in persona.system_prompt
+    assert "https://riabiz.ai/welcome" in persona.system_prompt
     assert persona.max_bubbles == 3
 
 
@@ -34,9 +34,9 @@ def test_ria_keyword_rules_scoped_to_ria_only():
 
     comment_rules._load_raw.cache_clear()
     rule = comment_rules.match("INVITE me please", account_id=RIA_IG_ID)
-    assert rule is not None and "https://ria.com.ai" in rule.dm_text
+    assert rule is not None and "https://riabiz.ai/welcome" in rule.dm_text
     other = comment_rules.match("INVITE me", account_id="27252162571115149")
-    assert other is None or "ria.com.ai" not in other.dm_text
+    assert other is None or "riabiz.ai" not in other.dm_text
 
 
 def test_gpt6_models_use_max_completion_tokens():
@@ -50,3 +50,57 @@ def test_ria_persona_runs_on_gpt6_luna_with_reasoning_headroom():
     persona = json.loads(registry.get("ria").persona_path.read_text(encoding="utf-8"))
     assert persona["model"] == "gpt-6-luna"
     assert persona["max_tokens"] >= 1000
+
+
+# ── RiaBiz: the account serves business owners first (2026-12-23) ─────────────
+
+def _persona_json() -> dict:
+    import json
+    return json.loads(registry.get("ria").persona_path.read_text(encoding="utf-8"))
+
+
+def test_ria_greeting_speaks_to_business_owners_first():
+    first = _persona_json()["greeting_bubbles"][0].lower()
+    assert "riabiz" in first and "business" in first
+    assert "https://riabiz.ai" in " ".join(_persona_json()["greeting_bubbles"])
+
+
+def test_ria_account_exposes_only_riabiz():
+    """Shivonne, 2026-12-23: nothing about the personal assistant or AirHub on this account."""
+    from src.channels import comment_rules
+    comment_rules._load_raw.cache_clear()
+    j = _persona_json()
+    texts = [j["system_prompt"], j["brand_policy"], *j["greeting_bubbles"], j["comment_ack"]]
+    for rule in comment_rules.load_rules():
+        if RIA_IG_ID in rule.accounts:
+            texts += [rule.dm_text, rule.public_ack]
+    for text in texts:
+        low = text.lower()
+        for leak in ("ria.com.ai", "airhub", "gmail", "personal ai assistant", "front desk for ria "):
+            assert leak not in low, leak
+
+
+def test_ria_feedback_asks_for_whatsapp_and_promises_a_person():
+    prompt = _persona_json()["system_prompt"]
+    assert "WhatsApp number" in prompt and "a person from our team" in prompt
+
+
+def test_ria_prompt_never_asks_for_the_email_code():
+    assert "Never ask for, accept or repeat a verification code" in _persona_json()["system_prompt"]
+
+
+def test_riabiz_comment_keywords_send_the_listing_link():
+    from src.channels import comment_rules
+    comment_rules._load_raw.cache_clear()
+    for text in ("RiaBiz", "try riabiz pls", "Get listed!", "想上架"):
+        rule = comment_rules.match(text, account_id=RIA_IG_ID)
+        assert rule is not None and "https://riabiz.ai/welcome" in rule.dm_text, text
+
+
+def test_riabiz_keywords_do_not_fire_on_ordinary_words_or_other_accounts():
+    from src.channels import comment_rules
+    comment_rules._load_raw.cache_clear()
+    assert comment_rules.match("Maria loves this material", account_id=RIA_IG_ID) is None
+    assert comment_rules.match("listen to this playlist", account_id=RIA_IG_ID) is None
+    other = comment_rules.match("riabiz", account_id="27252162571115149")
+    assert other is None or "riabiz.ai" not in other.dm_text

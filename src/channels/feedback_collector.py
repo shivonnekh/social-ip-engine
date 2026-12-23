@@ -12,7 +12,7 @@ import json
 import logging
 import re
 from collections import OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Final, Sequence
 
@@ -21,7 +21,7 @@ from src.ips.registry import FeedbackConfig
 
 logger = logging.getLogger("channels.feedback")
 
-PRODUCTS: Final[frozenset[str]] = frozenset({"Ria", "AirHub Creator", "Other"})
+PRODUCTS: Final[frozenset[str]] = frozenset({"RiaBiz", "Ria", "AirHub Creator", "Other"})
 KINDS: Final[frozenset[str]] = frozenset({"Idea", "Bug", "Complaint", "Praise", "Other"})
 CHANNEL_DM: Final[str] = "Instagram DM"
 MESSAGE_LIMIT: Final[int] = 1900
@@ -30,14 +30,15 @@ _RECENT_TURNS: Final[int] = 4
 _MAX_SEEN: Final[int] = 2000
 
 _SYSTEM: Final[str] = (
-    "You triage Instagram DMs sent to the assistant Ria. Decide if the latest "
-    "user message is FEEDBACK: an opinion, suggestion, bug report, complaint or "
-    "praise about Ria or AirHub Creator. Questions, greetings, small talk and "
-    "task requests are NOT feedback. product: \"AirHub Creator\" only when the "
-    "message is about AirHub or building skills/SOPs; \"Ria\" for anything else "
-    "about the app or assistant (this is Ria's own account, so unnamed = Ria); "
-    "\"Other\" only when it is clearly about neither. Reply with strict JSON only: "
-    '{"is_feedback": bool, "product": "Ria"|"AirHub Creator"|"Other", '
+    "You triage Instagram DMs sent to Ria's account, which mostly serves business "
+    "owners. Decide if the latest user message is FEEDBACK: an opinion, suggestion, "
+    "bug report, complaint or praise about RiaBiz, Ria or AirHub Creator. Questions, "
+    "greetings, small talk and task requests are NOT feedback. product: \"RiaBiz\" "
+    "for business pages, listings, enquiries, bookings, the owner app or console "
+    "(unnamed = RiaBiz); \"Ria\" when it is about the personal assistant; "
+    "\"AirHub Creator\" only when it is about AirHub or building skills/SOPs; "
+    "\"Other\" only when it is clearly about none of them. Reply with strict JSON only: "
+    '{"is_feedback": bool, "product": "RiaBiz"|"Ria"|"AirHub Creator"|"Other", '
     '"kind": "Idea"|"Bug"|"Complaint"|"Praise"|"Other", '
     '"summary": "one-line English summary"}'
 )
@@ -48,6 +49,27 @@ class Verdict:
     product: str
     kind: str
     summary: str
+
+
+_PHONE_RE: Final[re.Pattern[str]] = re.compile(r"(?<![\w/.,-])\+?\(?\d[\d ()-]{6,20}\d(?![\w/,:])")
+_DATE_RE: Final[re.Pattern[str]] = re.compile(r"\d{4}-\d{1,2}-\d{1,2}")
+_PHONE_DIGITS: Final[range] = range(8, 16)
+CONTACT_SUMMARY: Final[str] = "Left a contact number: follow up on WhatsApp"
+
+
+def contact_verdict(message: str) -> Verdict | None:
+    """A row for a number left for the team: on its own it is not feedback, but someone must call it."""
+    for found in _PHONE_RE.findall(_DATE_RE.sub(" ", message or "")):
+        if len(re.sub(r"\D", "", found)) in _PHONE_DIGITS:
+            return Verdict(product="RiaBiz", kind="Other", summary=CONTACT_SUMMARY)
+    return None
+
+
+def _with_contact(feedback: Verdict | None, contact: Verdict | None) -> Verdict | None:
+    """Feedback that carries a number keeps its kind, and its summary says a number was left."""
+    if feedback is None or contact is None:
+        return feedback or contact
+    return replace(feedback, summary=f"{contact.summary} · {feedback.summary}"[:200])
 
 
 def _parse_verdict(raw: str) -> Verdict | None:
@@ -149,7 +171,10 @@ async def _sender_label(config: FeedbackConfig, crm_key: str) -> str:
 
 async def _capture(client, config, crm_key, user_message, recent_turns, received_at) -> None:
     try:
-        verdict = await classify(client, config.model, user_message, recent_turns)
+        verdict = _with_contact(
+            await classify(client, config.model, user_message, recent_turns),
+            contact_verdict(user_message),
+        )
         if verdict is None:
             return
         sender = await _sender_label(config, crm_key)

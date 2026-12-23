@@ -340,3 +340,49 @@ async def test_no_lookup_for_non_instagram_key(monkeypatch):
                         recent_turns=[], message_id=None)
     await _drain()
     assert rec == ["fb_9"] and asked == []
+
+
+def test_riabiz_feedback_is_accepted_and_is_the_default_product():
+    raw = json.dumps({"is_feedback": True, "product": "RiaBiz", "kind": "Idea", "summary": "Wants Malay pages"})
+    assert fc._parse_verdict(raw) == fc.Verdict(product="RiaBiz", kind="Idea", summary="Wants Malay pages")
+    assert "unnamed = RiaBiz" in fc._SYSTEM
+
+
+@pytest.mark.parametrize("text", ["+852 9123 4567", "my whatsapp is 60123456789", "012-345 6789 thanks", "91234567"])
+def test_a_left_phone_number_becomes_a_contact_row(text):
+    verdict = fc.contact_verdict(text)
+    assert verdict is not None and verdict.product == "RiaBiz" and verdict.kind == "Other"
+
+
+@pytest.mark.parametrize("text", ["open 2026-12-23", "HKD 280", "we have 1200 customers", "10:00-18:00", "hello", "budget is 1,500,000",
+                                  "https://example.com/p/1234567890"])
+def test_ordinary_numbers_are_not_contacts(text):
+    assert fc.contact_verdict(text) is None
+
+
+@pytest.mark.asyncio
+async def test_a_bare_number_is_recorded_even_when_not_feedback(monkeypatch):
+    rows = []
+
+    async def no_feedback(*_a, **_k):
+        return None
+
+    async def label(*_a, **_k):
+        return "@owner"
+
+    async def record(_db, verdict, message, sender, _at):
+        rows.append((verdict.summary, message, sender))
+
+    monkeypatch.setattr(fc, "classify", no_feedback)
+    monkeypatch.setattr(fc, "_sender_label", label)
+    monkeypatch.setattr(fc, "record", record)
+    config = type("C", (), {"model": "m", "notion_db_id": "db", "ig_account_id": "1"})()
+    await fc._capture(None, config, "ig_1", "+852 9123 4567", (), "2026-12-23T00:00:00Z")
+    assert rows == [("Left a contact number: follow up on WhatsApp", "+852 9123 4567", "@owner")]
+
+
+def test_feedback_with_a_number_keeps_its_kind_and_flags_the_number():
+    feedback = fc.Verdict("RiaBiz", "Bug", "Page is blank")
+    both = fc._with_contact(feedback, fc.contact_verdict("+852 9123 4567"))
+    assert both.kind == "Bug" and both.summary == f"{fc.CONTACT_SUMMARY} · Page is blank"
+    assert fc._with_contact(feedback, None) == feedback and fc._with_contact(None, None) is None
