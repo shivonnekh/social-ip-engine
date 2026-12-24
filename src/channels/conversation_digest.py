@@ -36,7 +36,7 @@ _CHAT_CHARS: Final[int] = 60_000
 _NOTION_CHUNK: Final[int] = 1900
 _MAX_TOKENS: Final[int] = 2500  # headroom for reasoning models
 
-_SYSTEM: Final[str] = """You brief the RiaBiz team on one finished Instagram conversation between a customer and our assistant. RiaBiz gives a business a free page plus an AI twin that answers its customers. A teammate will read only your brief before contacting this person.
+_SYSTEM: Final[str] = """You brief the RiaBiz team on one finished Instagram conversation between a customer and our assistant. RiaBiz gives a business a free page that customers and AI assistants can read; its AI Assistant is a beta that has not opened yet. A teammate will read only your brief before contacting this person.
 
 Read the WHOLE conversation, then write what it adds up to, in plain English whatever language they used. Rephrase; never quote or list messages one by one. Merge repeats, follow later corrections over earlier statements, and leave out small talk.
 
