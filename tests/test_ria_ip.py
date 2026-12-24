@@ -119,7 +119,23 @@ def test_ria_quotes_the_pro_price_and_only_its_real_benefits():
     """Shivonne, 2026-12-23: RiaBiz Pro is US$1 a month, US$12 a year. Benefits match what the plan unlocks (plan.py)."""
     prompt = _persona_json()["system_prompt"]
     assert "only US$1 a month, billed as US$12 for a full year" in prompt
-    assert "up to 100 customers every month" in prompt
+    # 2026-12-24: Pro has no limit on leads or AI bookings (riabiz.ai/pricing)
+    assert "unlimited leads" in prompt and "unlimited bookings" in prompt
+    assert "100" not in prompt
+    assert "https://riabiz.ai/pricing" in prompt
     assert "don't have the exact price" not in prompt
     for not_in_pro in ("rival suggestions", "priority onboarding", "own photos"):
         assert not_in_pro not in prompt
+
+
+def test_ria_never_sends_people_to_the_hidden_directory():
+    """Shivonne, 2026-12-24: the list of experts and merchants is hidden from the public."""
+    whole = str(_persona_json())
+    assert "riabiz.ai/experts" not in whole and "riabiz.ai/find" not in whole and "riabiz.ai/hk" not in whole
+
+
+def test_ria_says_the_ai_assistant_is_a_beta_that_has_not_opened():
+    """Shivonne, 2026-12-24: the AI assistant is not built yet; say Beta, coming soon, so owners do not expect it now."""
+    j = _persona_json()
+    assert "NOT available yet" in j["system_prompt"] and "coming soon as a beta" in j["system_prompt"]
+    assert "with an AI twin" not in j["system_prompt"] + " ".join(j["greeting_bubbles"])
