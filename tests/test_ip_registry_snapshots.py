@@ -45,7 +45,7 @@ EXPECTED_IP_ACCOUNT = {
 # Per-account credential env var overrides (meta_client).
 EXPECTED_ACCOUNT_CREDS_ENV = {
     JACKIE_IG_ID: ("IG_PAGE_ACCESS_TOKEN_JACKIE", "IG_USER_ID_JACKIE"),
-    RIA_IG_ID: ("IG_PAGE_ACCESS_TOKEN_RIA", "IG_USER_ID_RIA"),
+    RIA_IG_ID: ("FB_PAGE_ACCESS_TOKEN_RIABIZ_EN", "IG_USER_ID_RIA"),  # via its Page
 }
 # Platform defaults (used when no per-account override exists).
 EXPECTED_PLATFORM_CREDS_ENV = {
@@ -169,7 +169,7 @@ def creds_env(monkeypatch):
         "FB_PAGE_ID": "uid-fb-default",
         "IG_PAGE_ACCESS_TOKEN_JACKIE": "tok-jackie",
         "IG_USER_ID_JACKIE": "uid-jackie",
-        "IG_PAGE_ACCESS_TOKEN_RIA": "tok-ria",
+        "FB_PAGE_ACCESS_TOKEN_RIABIZ_EN": "tok-ria",
         "IG_USER_ID_RIA": "uid-ria",
     }
     for var, value in values.items():

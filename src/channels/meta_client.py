@@ -138,8 +138,14 @@ def _version() -> str:
     return os.environ.get("META_GRAPH_VERSION", _DEFAULT_VERSION).strip()
 
 
-def _graph_url(platform: Platform, path: str) -> str:
-    return f"{_base(platform)}/{_version()}/{path.lstrip('/')}"
+def _via_page(platform: Platform, account_id: str | None) -> bool:
+    return platform == "instagram" and account_id in ip_registry.via_page_accounts()
+
+
+def _graph_url(platform: Platform, path: str, account_id: str | None = None) -> str:
+    """An Instagram account reached through its Page uses the Page's host and token."""
+    host: Platform = "facebook" if _via_page(platform, account_id) else platform
+    return f"{_base(host)}/{_version()}/{path.lstrip('/')}"
 
 
 # ---------------------------------------------------------------------------
@@ -216,7 +222,7 @@ async def reply_to_comment(
         logger.warning("[meta] %s token unset — cannot reply to comment", platform)
         return SendResult(False, "no token")
 
-    url = _graph_url(platform, f"{comment_id}/{_COMMENT_REPLY_EDGE[platform]}")
+    url = _graph_url(platform, f"{comment_id}/{_COMMENT_REPLY_EDGE[platform]}", account_id)
     try:
         async with httpx.AsyncClient(timeout=_TIMEOUT_S) as client:
             resp = await client.post(
@@ -244,7 +250,7 @@ async def list_recent_media(
     if not creds.complete:
         logger.warning("[meta] missing %s credentials — cannot list media", platform)
         return []
-    url = _graph_url(platform, f"{creds.sender_id}/media")
+    url = _graph_url(platform, f"{creds.sender_id}/media", account_id)
     try:
         async with httpx.AsyncClient(timeout=_TIMEOUT_S) as client:
             resp = await client.get(
@@ -284,7 +290,7 @@ async def get_comment_from(
         )
         return "", ""
 
-    url = _graph_url(platform, comment_id)
+    url = _graph_url(platform, comment_id, account_id)
     try:
         async with httpx.AsyncClient(timeout=_BACKFILL_TIMEOUT_S) as client:
             resp = await client.get(
@@ -335,7 +341,7 @@ async def get_ig_username(igsid: str, *, account_id: str) -> str:
     try:
         async with httpx.AsyncClient(timeout=_BACKFILL_TIMEOUT_S) as client:
             resp = await client.get(
-                _graph_url("instagram", igsid),
+                _graph_url("instagram", igsid, account_id),
                 params={"fields": "username", "access_token": creds.token},
             )
     except httpx.HTTPError as exc:
@@ -392,7 +398,7 @@ async def list_comments(
     if not creds.complete:
         logger.warning("[meta] missing %s credentials — cannot list comments", platform)
         return []
-    url = _graph_url(platform, f"{media_id}/comments")
+    url = _graph_url(platform, f"{media_id}/comments", account_id)
     params = {
         "fields": "id,text,username,from,timestamp",
         "access_token": creds.token,
@@ -434,7 +440,9 @@ async def _post_message(
         )
         return SendResult(False, "missing credentials")
 
-    url = _graph_url(platform, f"{creds.sender_id}/messages")
+    # With a Page token "me" is the Page, which is who sends for its Instagram.
+    sender = "me" if _via_page(platform, account_id) else creds.sender_id
+    url = _graph_url(platform, f"{sender}/messages", account_id)
     body = {
         "recipient": recipient,
         "message": message,

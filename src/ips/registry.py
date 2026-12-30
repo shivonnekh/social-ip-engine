@@ -40,6 +40,7 @@ _REPO_ROOT: Final[Path] = Path(__file__).resolve().parent.parent.parent
 IPS_DIR: Final[Path] = _REPO_ROOT / "data" / "ips"
 
 _VALID_LANGUAGES: Final[frozenset[str]] = frozenset({"en", "yue"})
+_VALID_CHANNEL_LANGUAGES: Final[frozenset[str]] = _VALID_LANGUAGES | {"es"}
 _VALID_CHANNEL_MODES: Final[frozenset[str]] = frozenset({"canned", "persona", "off"})
 
 
@@ -68,6 +69,11 @@ class ChannelConfig:
     # customer writes. "" = the persona decides. Not "English"? Then persona.json
     # needs greeting_bubbles_by_language for it.
     reply_language: str = ""
+    # Language of this channel's keyword rules ("" = the IP's language).
+    language: str = ""
+    # An Instagram account reached through its linked Facebook Page: token_env
+    # holds the Page token, and events arrive on /webhook/instagram-page.
+    via_page: bool = False
 
 
 @dataclass(frozen=True)
@@ -88,6 +94,7 @@ class FeedbackConfig:
     notion_db_id: str
     model: str
     ig_account_id: str = ""  # the IP's IG account, for sender @username lookups
+    ig_account_ids: tuple[str, ...] = ()  # all its IG accounts, one per language
     fb_account_ids: tuple[str, ...] = ()  # its Facebook Pages, for sender name lookups
 
 
@@ -169,6 +176,13 @@ def _parse_channel(name: str, spec: object, file: Path) -> ChannelConfig:
     reply_language = spec.get("reply_language", "")
     if not isinstance(reply_language, str):
         raise _fail(file, f"channels.{name}.reply_language must be a string")
+    language = spec.get("language", "")
+    if language and language not in _VALID_CHANNEL_LANGUAGES:
+        raise _fail(
+            file, f"channels.{name}.language must be one of {sorted(_VALID_CHANNEL_LANGUAGES)}")
+    via_page = spec.get("via_page", False)
+    if not isinstance(via_page, bool):
+        raise _fail(file, f"channels.{name}.via_page must be true or false")
     return ChannelConfig(
         account_id=spec["account_id"].strip(),
         account_aliases=account_aliases,
@@ -177,6 +191,8 @@ def _parse_channel(name: str, spec: object, file: Path) -> ChannelConfig:
         comments=spec["comments"],
         dms=spec["dms"],
         reply_language=reply_language.strip(),
+        language=language,
+        via_page=via_page,
     )
 
 
@@ -200,7 +216,8 @@ def _parse_content(spec: object, file: Path) -> ContentConfig:
 
 
 def _parse_feedback(
-    spec: object, file: Path, ig_account_id: str = "", fb_account_ids: tuple[str, ...] = (),
+    spec: object, file: Path, ig_account_id: str = "",
+    ig_account_ids: tuple[str, ...] = (), fb_account_ids: tuple[str, ...] = (),
 ) -> FeedbackConfig | None:
     if spec is None:
         return None
@@ -211,7 +228,7 @@ def _parse_feedback(
             raise _fail(file, f"feedback.{key} must be a non-empty string")
     return FeedbackConfig(
         notion_db_id=spec["notion_db_id"].strip(), model=spec["model"].strip(),
-        ig_account_id=ig_account_id, fb_account_ids=fb_account_ids,
+        ig_account_id=ig_account_id, ig_account_ids=ig_account_ids, fb_account_ids=fb_account_ids,
     )
 
 
@@ -268,6 +285,7 @@ def _parse_ip(ip_dir: Path) -> IPRecord:
         feedback=_parse_feedback(
             spec.get("feedback"), file,
             channels["instagram"].account_id if "instagram" in channels else "",
+            tuple(c.account_id for name, c in channels.items() if name.startswith("instagram")),
             # One Page per language: "facebook_en", "facebook_yue", ... The bare name
             # "facebook" also turns on post mirroring (see notion_publish).
             tuple(c.account_id for name, c in channels.items() if name.startswith("facebook")),
@@ -381,7 +399,17 @@ def account_language(
     in comment_rules — unknown accounts return "" (no language gate).
     """
     ip = for_account(account_id, records)
-    return ip.language if ip is not None else ""
+    if ip is None:
+        return ""
+    channel = next(
+        c for c in ip.channels.values() if account_id in (c.account_id, *c.account_aliases))
+    return channel.language or ip.language
+
+
+def via_page_accounts(records: tuple[IPRecord, ...] | None = None) -> frozenset[str]:
+    """Instagram account ids that are reached through their Facebook Page."""
+    return frozenset(
+        c.account_id for ip in _active(records) for c in ip.channels.values() if c.via_page)
 
 
 def token_envs_for_account(

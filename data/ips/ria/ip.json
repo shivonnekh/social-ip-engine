@@ -8,10 +8,12 @@
     "instagram": {
       "account_id": "17841450970892002",
       "account_aliases": [],
-      "token_env": "IG_PAGE_ACCESS_TOKEN_RIA",
+      "token_env": "FB_PAGE_ACCESS_TOKEN_RIABIZ_EN",
       "user_id_env": "IG_USER_ID_RIA",
       "comments": "canned",
-      "dms": "persona"
+      "dms": "persona",
+      "reply_language": "English",
+      "via_page": true
     },
     "facebook_en": {
       "account_id": "1367542106453642",
@@ -21,6 +23,48 @@
       "comments": "canned",
       "dms": "persona",
       "reply_language": "English"
+    },
+    "facebook_yue": {
+      "account_id": "1543571922172731",
+      "token_env": "FB_PAGE_ACCESS_TOKEN_RIABIZ_YUE",
+      "user_id_env": "FB_PAGE_ID_RIABIZ_YUE",
+      "account_aliases": [],
+      "comments": "canned",
+      "dms": "persona",
+      "reply_language": "Hong Kong Cantonese in Traditional Chinese characters",
+      "language": "yue"
+    },
+    "instagram_yue": {
+      "account_id": "17841462069023596",
+      "token_env": "FB_PAGE_ACCESS_TOKEN_RIABIZ_YUE",
+      "user_id_env": "IG_USER_ID_RIABIZ_YUE",
+      "account_aliases": [],
+      "comments": "canned",
+      "dms": "persona",
+      "reply_language": "Hong Kong Cantonese in Traditional Chinese characters",
+      "language": "yue",
+      "via_page": true
+    },
+    "facebook_es": {
+      "account_id": "1607418385778948",
+      "token_env": "FB_PAGE_ACCESS_TOKEN_RIABIZ_ES",
+      "user_id_env": "FB_PAGE_ID_RIABIZ_ES",
+      "account_aliases": [],
+      "comments": "canned",
+      "dms": "persona",
+      "reply_language": "Spanish",
+      "language": "es"
+    },
+    "instagram_es": {
+      "account_id": "17841439789297918",
+      "token_env": "FB_PAGE_ACCESS_TOKEN_RIABIZ_ES",
+      "user_id_env": "IG_USER_ID_RIABIZ_ES",
+      "account_aliases": [],
+      "comments": "canned",
+      "dms": "persona",
+      "reply_language": "Spanish",
+      "language": "es",
+      "via_page": true
     }
   },
   "feedback": {

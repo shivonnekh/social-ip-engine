@@ -134,11 +134,11 @@ def _active_ig_accounts() -> list[str]:
     for ip in ip_registry.all_ips():
         if not ip.active:
             continue
-        channel = ip.channels.get("instagram")
-        if channel is None or channel.comments == "off":
-            continue
-        if channel.account_id not in accounts:
-            accounts.append(channel.account_id)
+        for name, channel in ip.channels.items():
+            if not name.startswith("instagram") or channel.comments == "off":
+                continue
+            if channel.account_id not in accounts:
+                accounts.append(channel.account_id)
     return accounts
 
 

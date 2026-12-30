@@ -349,13 +349,15 @@ async def process_post(
     enabled: bool,
     app_secret: str | None = None,
     platform: str = "unknown",
+    accept: Callable[[str], bool] | None = None,
 ) -> tuple[dict, int]:
     """Verify + parse + dispatch. Returns ``(json_body, status_code)``.
 
     ``app_secret`` selects the platform secret for signature verification
     (Facebook passes the Meta app secret; Instagram leaves it ``None`` to use
     the Instagram secret). ``platform`` is display-only (alert message /
-    debounce key) — it does not affect verification or dispatch. The router
+    debounce key) — it does not affect verification or dispatch. ``accept``
+    keeps only events for the business accounts it returns True for. The router
     just wraps the return value in a ``JSONResponse``. We always prefer a
     200 once the payload is authentic so Meta doesn't disable the
     subscription on transient downstream issues.
@@ -387,6 +389,8 @@ async def process_post(
         return {"error": "invalid json"}, 400
 
     events = parse_meta_webhook(payload)
+    if accept is not None:
+        events = [e for e in events if accept(e.recipient_id)]
     if not events:
         logger.info("[meta] webhook payload parsed to zero actionable events — ignoring")
         return {"status": "ignored"}, 200

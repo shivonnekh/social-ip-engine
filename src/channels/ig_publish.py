@@ -114,7 +114,7 @@ async def create_reel_container(
     if cover_url.strip():
         params["cover_url"] = cover_url
 
-    url = _graph_url("instagram", f"{creds.sender_id}/media")
+    url = _graph_url("instagram", f"{creds.sender_id}/media", account_id)
     try:
         async with httpx.AsyncClient(timeout=_TIMEOUT_S) as client:
             resp = await client.post(url, params=params)
@@ -148,7 +148,7 @@ async def poll_container_status(
         logger.warning("[ig_publish] missing instagram token — cannot poll status")
         return StatusResult(False, detail="missing credentials")
 
-    url = _graph_url("instagram", creation_id)
+    url = _graph_url("instagram", creation_id, account_id)
     try:
         async with httpx.AsyncClient(timeout=_TIMEOUT_S) as client:
             resp = await client.get(
@@ -185,7 +185,7 @@ async def publish_container(
     if not creation_id.strip():
         return PublishResult(False, detail="empty creation_id")
 
-    url = _graph_url("instagram", f"{creds.sender_id}/media_publish")
+    url = _graph_url("instagram", f"{creds.sender_id}/media_publish", account_id)
     try:
         async with httpx.AsyncClient(timeout=_TIMEOUT_S) as client:
             resp = await client.post(
@@ -235,7 +235,7 @@ async def delete_media(media_id: str, *, account_id: str | None = None) -> Delet
     if not media_id.strip():
         return DeleteResult(False, detail="empty media_id")
 
-    url = _graph_url("instagram", media_id)
+    url = _graph_url("instagram", media_id, account_id)
     try:
         async with httpx.AsyncClient(timeout=_TIMEOUT_S) as client:
             resp = await client.delete(url, params={"access_token": creds.token})
