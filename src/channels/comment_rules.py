@@ -118,7 +118,8 @@ class CommentReply:
     accounts: tuple[str, ...] = ()
     language: str = ""                # "en" | "yue" | "" (any)
     content_id: str = ""              # set when the rule belongs to one piece of content
-    posts: tuple[str, ...] = ()       # only comments under these posts (empty = anywhere)
+    posts: tuple[str, ...] = ()       # only comments under these posts
+    caption_match: str = ""           # or a caption containing this (both empty = anywhere)
     follow_up: str = ""               # what the AI should know in the chat afterwards
 
     @property
@@ -201,16 +202,20 @@ _LATIN: Final = r"[0-9A-Za-z\u00c0-\u024f]"
 
 
 def _content_rules() -> tuple[CommentReply, ...]:
-    """Per-content replies as rules, the ones tied to a post first."""
+    """Per-content replies as rules: tied to a post id, then to a caption (longest first),
+    then general. Within each, the longest keyword first, so 沒有 is read before 有."""
     rules = [
         CommentReply(
             keyword=keyword, dm_text=r.dm_text, image_urls=r.image_urls, public_ack=r.public_ack,
             use_agent=r.use_ai, accounts=r.accounts, language=r.language,
             content_id=r.content_id, posts=r.posts, follow_up=r.follow_up,
+            caption_match=r.caption_match,
         )
         for r in content_ctas.load() for keyword in r.keywords
     ]
-    return tuple(sorted(rules, key=lambda rule: (not rule.posts, -len(rule.keyword))))
+    return tuple(sorted(rules, key=lambda rule: (
+        not (rule.posts or rule.caption_match), not rule.posts,
+        -len(rule.caption_match), -len(rule.keyword))))
 
 
 def _keyword_in(rule: CommentReply, haystack: str) -> bool:
@@ -245,9 +250,14 @@ def _content_typo(rule: CommentReply, haystack: str) -> bool:
     return any(OSA.distance(keyword, word) <= 1 for word in words)
 
 
-def _post_allowed(rule: CommentReply, post_id: str) -> bool:
-    """Facebook reports ``<page id>_<post id>``; either form can be configured."""
-    return not rule.posts or post_id in rule.posts or post_id.rpartition("_")[2] in rule.posts
+def _post_allowed(rule: CommentReply, post_id: str, caption: str) -> bool:
+    """A rule tied to posts or a caption needs one of the two to match. ``caption`` is already
+    normalised. Facebook reports ``<page id>_<post id>``; either form can be configured."""
+    if not rule.posts and not rule.caption_match:
+        return True
+    if post_id in rule.posts or post_id.rpartition("_")[2] in rule.posts:
+        return True
+    return bool(post_id and rule.caption_match) and rule.caption_match in caption
 
 
 def load_rules() -> tuple[CommentReply, ...]:
@@ -433,13 +443,19 @@ def _match_fuzzy(
     return best_rule
 
 
+def needs_caption(text: str, *, account_id: str | None = None) -> bool:
+    """True when some rule limited by caption has its keyword in this comment."""
+    rules = tuple(r for r in _content_rules() if r.caption_match)
+    return _best_match(rules, text, account_id) is not None
+
+
 def match(
-    text: str, *, account_id: str | None = None, post_id: str = "",
+    text: str, *, account_id: str | None = None, post_id: str = "", caption: str = "",
 ) -> CommentReply | None:
     """Return the best matching rule allowed for this receiving account.
 
-    ``post_id`` is the post a comment is on. A DM has none, so rules tied to a post never
-    match a DM.
+    ``post_id`` is the post a comment is on and ``caption`` that post's text. A DM has neither,
+    so rules tied to a post or caption never match a DM.
 
     Two passes: exact substring match first (unchanged, deterministic,
     first-in-file-order wins — see _match_exact), then — only if nothing
@@ -447,10 +463,16 @@ def match(
     The fuzzy pass never runs when an exact match exists, so it can never
     change behavior for a correctly-spelled comment.
     """
+    caption = content_ctas.normalise(caption)
+    rules = tuple(r for r in load_rules() if _post_allowed(r, post_id, caption))
+    return _best_match(rules, text, account_id)
+
+
+def _best_match(
+    rules: tuple[CommentReply, ...], text: str, account_id: str | None,
+) -> CommentReply | None:
     haystack = (text or "").lower()
     expected_lang = expected_language(account_id)
-    rules = tuple(r for r in load_rules() if _post_allowed(r, post_id))
-
     exact = _match_exact(rules, haystack, account_id, expected_lang)
     if exact is not None:
         return exact
