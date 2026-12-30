@@ -212,20 +212,21 @@ async def lifespan(app: FastAPI):
     # fell back to the DEFAULT agent (Chloe, Cantonese), so an
     # English-only persona's Facebook DMs replied in Cantonese to a real
     # user (caught live, 2026-07-07). One PersonaAgent instance per IP is
-    # still shared across all of that IP's channels — the persona doesn't
-    # change per platform, only which account id routes to it does.
+    # shared across all of that IP's channels — the persona file doesn't
+    # change per platform, only the account id and the reply language do.
     for ip in ip_registry.all_ips():
         if not ip.active or ip.id == _DEFAULT_DM_IP:
             continue
         persona_channels = ip_registry.persona_dm_channels(ip)
         if not persona_channels:
             continue
-        agent = PersonaAgent(
-            client=client, crm=crm, persona_path=str(ip.persona_path),
-            feedback=ip.feedback,
-        )
         registered_any = False
         for channel in persona_channels:
+            # One agent per channel: each may have its own reply language.
+            agent = PersonaAgent(
+                client=client, crm=crm, persona_path=str(ip.persona_path),
+                feedback=ip.feedback, reply_language=channel.reply_language,
+            )
             account_id = os.environ.get(channel.user_id_env, "").strip()
             if account_id and os.environ.get(channel.token_env, "").strip():
                 set_account_agent(account_id, agent)

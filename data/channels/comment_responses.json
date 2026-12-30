@@ -1039,7 +1039,8 @@
     "keyword": "riabiz",
     "language": "en",
     "accounts": [
-      "17841450970892002"
+      "17841450970892002",
+      "1367542106453642"
     ],
     "dm_text": "Hi! Thanks for commenting 👋\n\nRiaBiz gives your business a free page that customers and AI assistants like ChatGPT can read, with your services, prices and hours.\n\nList yours free: https://riabiz.ai/welcome\n\nQuestions about your business? Reply here 👇",
     "public_ack": "Sent you the link to list your business — check your DM! ✨",
@@ -1049,7 +1050,8 @@
     "keyword": "get listed",
     "language": "en",
     "accounts": [
-      "17841450970892002"
+      "17841450970892002",
+      "1367542106453642"
     ],
     "dm_text": "Hi! Thanks for commenting 👋\n\nRiaBiz gives your business a free page that customers and AI assistants like ChatGPT can read, with your services, prices and hours.\n\nList yours free: https://riabiz.ai/welcome\n\nQuestions about your business? Reply here 👇",
     "public_ack": "Sent you the link to list your business — check your DM! ✨",
@@ -1066,10 +1068,21 @@
     "use_agent": false
   },
   {
+    "keyword": "上架",
+    "language": "en",
+    "accounts": [
+      "1367542106453642"
+    ],
+    "dm_text": "Hi! Thanks for commenting 👋\n\nRiaBiz gives your business a free page that customers and AI assistants like ChatGPT can read, with your services, prices and hours.\n\nList yours free: https://riabiz.ai/welcome\n\nQuestions about your business? Reply here 👇",
+    "public_ack": "Sent you the link to list your business — check your DM! ✨",
+    "use_agent": false
+  },
+  {
     "keyword": "invite",
     "language": "en",
     "accounts": [
-      "17841450970892002"
+      "17841450970892002",
+      "1367542106453642"
     ],
     "dm_text": "Hi! Thanks for commenting 👋\n\nRiaBiz gives your business a free page that customers and AI assistants like ChatGPT can read, with your services, prices and hours.\n\nList yours free: https://riabiz.ai/welcome\n\nQuestions about your business? Reply here 👇",
     "public_ack": "Sent you the link to list your business — check your DM! ✨",

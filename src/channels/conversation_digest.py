@@ -28,6 +28,7 @@ TICK_S: Final[float] = 60.0
 PRODUCT: Final[str] = "RiaBiz"
 KINDS: Final[tuple[str, ...]] = ("Question", "Idea", "Bug", "Complaint", "Praise", "Other")
 CHANNEL_DM: Final[str] = "Instagram DM"
+CHANNEL_FB: Final[str] = "Facebook DM"
 CHAT_HEADING: Final[str] = "Full chat"
 _MAX_MESSAGES: Final[int] = 400
 _MAX_POINTS: Final[int] = 5
@@ -36,7 +37,7 @@ _CHAT_CHARS: Final[int] = 60_000
 _NOTION_CHUNK: Final[int] = 1900
 _MAX_TOKENS: Final[int] = 2500  # headroom for reasoning models
 
-_SYSTEM: Final[str] = """You brief the RiaBiz team on one finished Instagram conversation between a customer and our assistant. RiaBiz gives a business a free page that customers and AI assistants can read; its AI Assistant is a beta that has not opened yet. A teammate will read only your brief before contacting this person.
+_SYSTEM: Final[str] = """You brief the RiaBiz team on one finished Instagram or Facebook conversation between a customer and our assistant. RiaBiz gives a business a free page that customers and AI assistants can read; its AI Assistant is a beta that has not opened yet. A teammate will read only your brief before contacting this person.
 
 Read the WHOLE conversation, then write what it adds up to, in plain English whatever language they used. Rephrase; never quote or list messages one by one. Merge repeats, follow later corrections over earlier statements, and leave out small talk.
 
@@ -156,7 +157,7 @@ def _page_body(db_id: str, digest: Digest, body: str, sender: str, received_at: 
             "Product": {"select": {"name": PRODUCT}},
             "Kind": {"select": {"name": digest.kind}},
             "Status": {"select": {"name": "New"}},
-            "Channel": {"select": {"name": CHANNEL_DM}},
+            "Channel": {"select": {"name": CHANNEL_FB if "(fb_" in sender else CHANNEL_DM}},
             "Sender": {"rich_text": _chunks(sender)},
             "Received": {"date": {"start": received_at}},
         },
@@ -174,8 +175,23 @@ async def record(db_id: str, digest: Digest, body: str, sender: str, received_at
     return str((page or {}).get("url") or "")
 
 
+async def _facebook_label(config: FeedbackConfig, crm_key: str) -> str:
+    """"Name on Facebook (fb_<id>)", or without the name when no Page can see it."""
+    for page_id in config.fb_account_ids:
+        try:
+            name = await meta_client.get_fb_name(crm_key[len("fb_"):], account_id=page_id)
+        except Exception:  # noqa: BLE001
+            logger.warning("[digest] name lookup failed for %s", crm_key, exc_info=True)
+            continue
+        if name:
+            return f"{name} on Facebook ({crm_key})"
+    return f"Facebook ({crm_key})"
+
+
 async def sender_label(config: FeedbackConfig, crm_key: str) -> str:
     """"@username (ig_<id>)" when Instagram tells us the handle, else the key."""
+    if crm_key.startswith("fb_"):
+        return await _facebook_label(config, crm_key)
     if not (crm_key.startswith("ig_") and config.ig_account_id):
         return crm_key
     try:

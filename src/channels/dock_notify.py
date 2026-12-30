@@ -27,7 +27,7 @@ def _inert(text: str) -> str:
 
 def build_text(*, headline: str, kind: str, brief: str, sender: str, link: str) -> str:
     return "\n".join((
-        f"RiaBiz on Instagram ({kind}): {_inert(headline)}",
+        f"RiaBiz on {'Facebook' if '(fb_' in sender else 'Instagram'} ({kind}): {_inert(headline)}",
         f"From: {_inert(sender)}",
         _inert(brief),
         f"Full chat: {link}",
