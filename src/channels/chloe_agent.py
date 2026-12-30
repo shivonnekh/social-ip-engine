@@ -29,9 +29,9 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
-from typing import Final, Mapping
+from typing import Any, Final, Mapping
 
-from src.channels import conversation_digest
+from src.channels import content_ctas, conversation_digest
 from src.ips.registry import FeedbackConfig
 from src.crm.models import ConversationMessage
 
@@ -71,6 +71,7 @@ class ChloeReply:
 
     bubbles: list[str] = field(default_factory=list)
     media: list[dict] = field(default_factory=list)  # [{url, after_bubble_idx}]
+    failed: bool = False  # the model gave no answer, so the bubbles are only an apology
 
 
 def _persona_path() -> Path:
@@ -148,9 +149,13 @@ class PersonaAgent:
         return self._persona().comment_ack
 
     async def respond(
-        self, *, crm_key: str, user_message: str, message_id: str | None = None
+        self, *, crm_key: str, user_message: str, message_id: str | None = None,
+        content_state: dict[str, Any] | None = None,
     ) -> ChloeReply:
         """Produce Chloe's reply for one inbound DM.
+
+        ``content_state`` (``content_ctas.state_for``) is set when this message asked for one
+        piece of content. It is remembered, so later replies know about it too.
 
         Greeting-first: when the user has no prior conversation history,
         the persona greeting bubbles are sent first, then her answer.
@@ -178,14 +183,18 @@ class PersonaAgent:
         # Booking intent short-circuits LLM — creates a video room immediately.
         need_llm = not (is_first_touch and _is_pure_greeting(user_message))
         answer_bubbles: list[str] = []
+        failed = False
         if need_llm:
             try:
                 turns = _count_user_turns(history)
                 answer_bubbles = await self._generate(
-                    persona, history, user_message, turns=turns
+                    persona, history, user_message, turns=turns,
+                    follow_up=content_ctas.follow_up_from_state(
+                        content_state or getattr(user, "temp_state", None)),
                 )
             except Exception:  # noqa: BLE001
                 logger.exception("[chloe] LLM generation failed for %s", crm_key)
+                failed = True
                 answer_bubbles = ["Sorry, I'm a little busy right now 🙏 Please try again in a moment 🌿"]
 
         # 3. Greeting-first composition.
@@ -202,8 +211,18 @@ class PersonaAgent:
 
         # 4. Persist both sides to CRM (best-effort).
         await self._persist(crm_key, user_message, bubbles, message_id)
+        if content_state:
+            await self._remember_content(crm_key, content_state)
 
-        return ChloeReply(bubbles=bubbles, media=media)
+        return ChloeReply(bubbles=bubbles, media=media, failed=failed)
+
+    async def _remember_content(self, crm_key: str, content_state: dict[str, Any]) -> None:
+        try:
+            user = await self._crm.get_or_create_user(crm_key)
+            state = {**(getattr(user, "temp_state", None) or {}), **content_state}
+            await self._crm.save_user(user.with_updates(temp_state=state))
+        except Exception:
+            logger.exception("[chloe] could not remember the content for %s", crm_key)
 
     async def _generate(
         self,
@@ -212,6 +231,7 @@ class PersonaAgent:
         user_message: str,
         *,
         turns: int = 0,
+        follow_up: str = "",
     ) -> list[str]:
         messages: list[dict] = []
         for m in history[-_HISTORY_WINDOW:]:
@@ -219,6 +239,11 @@ class PersonaAgent:
             messages.append({"role": role, "content": getattr(m, "content", "")})
         messages.append({"role": "user", "content": user_message})
         system = persona.system_prompt
+        if follow_up:
+            system += (
+                "\n\n# Why this person is here\nThey asked for something from one of our posts. "
+                f"All the rules above still apply.\n{follow_up}"
+            )
         resp = await self._client.messages.create(
             model=persona.model,
             max_tokens=persona.max_tokens,
