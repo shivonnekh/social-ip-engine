@@ -194,12 +194,16 @@ async def sender_label(config: FeedbackConfig, crm_key: str) -> str:
         return await _facebook_label(config, crm_key)
     if not (crm_key.startswith("ig_") and config.ig_account_id):
         return crm_key
-    try:
-        username = await meta_client.get_ig_username(crm_key[len("ig_"):], account_id=config.ig_account_id)
-    except Exception:  # noqa: BLE001
-        logger.warning("[digest] username lookup failed for %s", crm_key, exc_info=True)
-        return crm_key
-    return f"@{username} ({crm_key})" if username else crm_key
+    # Sender ids are scoped to the account they wrote to, so ask each in turn.
+    for account_id in config.ig_account_ids or (config.ig_account_id,):
+        try:
+            username = await meta_client.get_ig_username(crm_key[len("ig_"):], account_id=account_id)
+        except Exception:  # noqa: BLE001
+            logger.warning("[digest] username lookup failed for %s", crm_key, exc_info=True)
+            continue
+        if username:
+            return f"@{username} ({crm_key})"
+    return crm_key
 
 
 async def _digest_or_fallback(client, config, messages, earlier, quiet_for: timedelta) -> Digest | None:

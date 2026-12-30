@@ -76,7 +76,7 @@ async def create_carousel_item_container(
         "image_url": image_url,
         "is_carousel_item": "true",
     }
-    url = _graph_url("instagram", f"{creds.sender_id}/media")
+    url = _graph_url("instagram", f"{creds.sender_id}/media", account_id)
     try:
         async with httpx.AsyncClient(timeout=_TIMEOUT_S) as client:
             resp = await client.post(url, params=params)
@@ -131,7 +131,7 @@ async def create_carousel_container(
         "children": ",".join(ids),
         "caption": caption,
     }
-    url = _graph_url("instagram", f"{creds.sender_id}/media")
+    url = _graph_url("instagram", f"{creds.sender_id}/media", account_id)
     try:
         async with httpx.AsyncClient(timeout=_TIMEOUT_S) as client:
             resp = await client.post(url, params=params)

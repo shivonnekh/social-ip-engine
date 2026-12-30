@@ -23,6 +23,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 
 from src.channels import meta_webhook
+from src.ips import registry as ip_registry
 from src.orchestrator.pipeline import JessicaPipeline
 
 router = APIRouter(tags=["instagram"])
@@ -53,6 +54,31 @@ async def verify(request: Request) -> PlainTextResponse | JSONResponse:
     return JSONResponse({"error": "verification failed"}, status_code=403)
 
 
+@router.get("/webhook/instagram-page", response_model=None)
+async def verify_page(request: Request) -> PlainTextResponse | JSONResponse:
+    return await verify(request)
+
+
+@router.post("/webhook/instagram-page")
+async def receive_page(request: Request) -> JSONResponse:
+    """Instagram accounts connected through their Facebook Page (``via_page``).
+
+    Signed by the Facebook app. An account is answered on this route or on
+    /webhook/instagram, never on both: that would send each customer two replies.
+    """
+    raw = await request.body()
+    body, status = await meta_webhook.process_post(
+        raw=raw,
+        signature_header=request.headers.get("X-Hub-Signature-256", ""),
+        pipeline=_pipeline_ref,
+        enabled=_enabled(),
+        app_secret=meta_webhook._fb_app_secret(),
+        platform="instagram",
+        accept=lambda account: account in ip_registry.via_page_accounts(),
+    )
+    return JSONResponse(body, status_code=status)
+
+
 @router.post("/webhook/instagram")
 async def receive(request: Request) -> JSONResponse:
     raw = await request.body()
@@ -62,5 +88,7 @@ async def receive(request: Request) -> JSONResponse:
         pipeline=_pipeline_ref,
         enabled=_enabled(),
         platform="instagram",
+        # Connected through its Page now: the other route answers it, never both.
+        accept=lambda account: account not in ip_registry.via_page_accounts(),
     )
     return JSONResponse(body, status_code=status)

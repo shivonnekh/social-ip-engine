@@ -98,10 +98,10 @@ def _agent(llm, language, path=None):
                         persona_path=path or str(registry.get("ria").persona_path))
 
 
-def test_only_the_english_page_has_a_fixed_language():
+def test_the_english_page_and_instagram_have_a_fixed_language():
     channels = registry.get("ria").channels
     assert channels["facebook_en"].reply_language == "English"
-    assert channels["instagram"].reply_language == ""
+    assert channels["instagram"].reply_language == "English"
 
 
 @pytest.mark.asyncio
@@ -126,9 +126,9 @@ async def test_greeting_follows_the_page_language(tmp_path):
 
 def test_chinese_keyword_on_the_english_page_answers_in_english():
     comment_rules._load_raw.cache_clear()
-    rule = comment_rules.match("想上架", account_id=PAGE)
-    assert not any("一" <= ch <= "鿿" for ch in rule.dm_text + rule.public_ack)
-    assert "免費上架" in comment_rules.match("想上架", account_id="17841450970892002").dm_text
+    for account in (PAGE, "17841450970892002"):
+        rule = comment_rules.match("想上架", account_id=account)
+        assert not any("一" <= ch <= "鿿" for ch in rule.dm_text + rule.public_ack)
 
 
 @pytest.mark.parametrize("sender,channel", [
