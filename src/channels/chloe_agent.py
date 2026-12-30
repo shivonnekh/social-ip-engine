@@ -25,11 +25,11 @@ import json
 import logging
 import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
-from typing import Final
+from typing import Final, Mapping
 
 from src.channels import conversation_digest
 from src.ips.registry import FeedbackConfig
@@ -42,6 +42,12 @@ _DEFAULT_PERSONA_PATH: Final[str] = str(
     / "data" / "ips" / "chloe" / "persona.json"
 )
 _HISTORY_WINDOW: Final[int] = 16
+_LANGUAGE_RULE: Final[str] = (
+    "\n\n# Reply language (overrides every language instruction above)\n"
+    "- This page is in {language}. Always reply in {language}, whatever language the person "
+    "writes in and whatever language earlier messages used. Understand their message, but never "
+    "switch language, even when asked: say in {language} that this page replies in {language}."
+)
 
 
 @dataclass(frozen=True)
@@ -56,6 +62,7 @@ class ChloePersona:
     max_tokens: int
     max_bubbles: int
     comment_ack: str = ""  # Public reply posted on the comment thread (catch-all)
+    greetings_by_language: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -82,6 +89,10 @@ def _load_persona(path_str: str, mtime: float) -> ChloePersona:
         max_tokens=int(data.get("max_tokens", 400)),
         max_bubbles=int(data.get("max_bubbles", 3)),
         comment_ack=str(data.get("comment_ack", "")).strip(),
+        greetings_by_language={
+            str(lang): tuple(str(b) for b in bubbles if str(b).strip())
+            for lang, bubbles in (data.get("greeting_bubbles_by_language") or {}).items()
+        },
     )
 
 
@@ -100,7 +111,7 @@ class PersonaAgent:
 
     def __init__(
         self, client, crm, *, persona_path: str | None = None,
-        feedback: FeedbackConfig | None = None,
+        feedback: FeedbackConfig | None = None, reply_language: str = "",
     ) -> None:
         # client: src.llm.LLMClient ; crm: CRM repo (same instance as pipeline)
         # persona_path: override the persona JSON (defaults to CHLOE_PERSONA_PATH env / chloe.json)
@@ -109,9 +120,22 @@ class PersonaAgent:
         self._persona_path = persona_path  # None → use global default
         self._consult = None  # consultation layer removed
         self._feedback = feedback  # None → this IP's conversations are not reported
+        self._reply_language = reply_language  # "" → the persona decides
 
     def _persona(self) -> ChloePersona:
-        """Load and return the active persona (cached by mtime)."""
+        """The active persona, fixed to this channel's language when it has one."""
+        persona = self._base_persona()
+        if not self._reply_language:
+            return persona
+        return replace(
+            persona,
+            greeting_bubbles=persona.greetings_by_language.get(
+                self._reply_language, persona.greeting_bubbles),
+            system_prompt=persona.system_prompt + _LANGUAGE_RULE.format(language=self._reply_language),
+        )
+
+    def _base_persona(self) -> ChloePersona:
+        """Load and return the persona file (cached by mtime)."""
         if self._persona_path:
             p = Path(self._persona_path)
             mtime = p.stat().st_mtime if p.exists() else 0.0

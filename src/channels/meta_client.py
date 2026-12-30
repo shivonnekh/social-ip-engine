@@ -352,6 +352,31 @@ async def get_ig_username(igsid: str, *, account_id: str) -> str:
         return ""
 
 
+async def get_fb_name(psid: str, *, account_id: str) -> str:
+    """The Messenger sender's display name, "" on any failure. Read-only.
+
+    Sender ids are Page-scoped: only the Page they wrote to can look them up.
+    """
+    creds = _creds("facebook", account_id)
+    if not creds.token:
+        logger.warning("[meta] missing facebook token — cannot look up %s", psid)
+        return ""
+    try:
+        async with httpx.AsyncClient(timeout=_BACKFILL_TIMEOUT_S) as client:
+            resp = await client.get(
+                _graph_url("facebook", psid),
+                params={"fields": "first_name,last_name", "access_token": creds.token},
+            )
+        if resp.status_code != 200:
+            logger.warning("[meta] name lookup HTTP %d for %s", resp.status_code, psid)
+            return ""
+        data = resp.json()
+        return " ".join(str(data.get(k) or "").strip() for k in ("first_name", "last_name")).strip()
+    except (httpx.HTTPError, ValueError, AttributeError) as exc:
+        logger.warning("[meta] name lookup failed for %s: %s", psid, type(exc).__name__)
+        return ""
+
+
 async def list_comments(
     media_id: str, *, platform: Platform = "instagram", account_id: str | None = None,
 ) -> list[dict]:

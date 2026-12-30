@@ -64,6 +64,10 @@ class ChannelConfig:
     user_id_env: str
     comments: str  # "canned" | "persona" | "off"
     dms: str       # "canned" | "persona" | "off"
+    # Always answer in this language ("English", "Spanish", ...), whatever the
+    # customer writes. "" = the persona decides. Not "English"? Then persona.json
+    # needs greeting_bubbles_by_language for it.
+    reply_language: str = ""
 
 
 @dataclass(frozen=True)
@@ -84,6 +88,7 @@ class FeedbackConfig:
     notion_db_id: str
     model: str
     ig_account_id: str = ""  # the IP's IG account, for sender @username lookups
+    fb_account_ids: tuple[str, ...] = ()  # its Facebook Pages, for sender name lookups
 
 
 @dataclass(frozen=True)
@@ -161,6 +166,9 @@ def _parse_channel(name: str, spec: object, file: Path) -> ChannelConfig:
         raise _fail(file, f"channels.{name}.account_aliases contains duplicates")
     if spec["account_id"].strip() in account_aliases:
         raise _fail(file, f"channels.{name}.account_aliases repeats account_id")
+    reply_language = spec.get("reply_language", "")
+    if not isinstance(reply_language, str):
+        raise _fail(file, f"channels.{name}.reply_language must be a string")
     return ChannelConfig(
         account_id=spec["account_id"].strip(),
         account_aliases=account_aliases,
@@ -168,6 +176,7 @@ def _parse_channel(name: str, spec: object, file: Path) -> ChannelConfig:
         user_id_env=spec["user_id_env"].strip(),
         comments=spec["comments"],
         dms=spec["dms"],
+        reply_language=reply_language.strip(),
     )
 
 
@@ -190,7 +199,9 @@ def _parse_content(spec: object, file: Path) -> ContentConfig:
     )
 
 
-def _parse_feedback(spec: object, file: Path, ig_account_id: str = "") -> FeedbackConfig | None:
+def _parse_feedback(
+    spec: object, file: Path, ig_account_id: str = "", fb_account_ids: tuple[str, ...] = (),
+) -> FeedbackConfig | None:
     if spec is None:
         return None
     if not isinstance(spec, dict):
@@ -200,7 +211,7 @@ def _parse_feedback(spec: object, file: Path, ig_account_id: str = "") -> Feedba
             raise _fail(file, f"feedback.{key} must be a non-empty string")
     return FeedbackConfig(
         notion_db_id=spec["notion_db_id"].strip(), model=spec["model"].strip(),
-        ig_account_id=ig_account_id,
+        ig_account_id=ig_account_id, fb_account_ids=fb_account_ids,
     )
 
 
@@ -257,6 +268,9 @@ def _parse_ip(ip_dir: Path) -> IPRecord:
         feedback=_parse_feedback(
             spec.get("feedback"), file,
             channels["instagram"].account_id if "instagram" in channels else "",
+            # One Page per language: "facebook_en", "facebook_yue", ... The bare name
+            # "facebook" also turns on post mirroring (see notion_publish).
+            tuple(c.account_id for name, c in channels.items() if name.startswith("facebook")),
         ),
     )
 

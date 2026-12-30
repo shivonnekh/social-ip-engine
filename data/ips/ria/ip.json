@@ -12,6 +12,15 @@
       "user_id_env": "IG_USER_ID_RIA",
       "comments": "canned",
       "dms": "persona"
+    },
+    "facebook_en": {
+      "account_id": "1367542106453642",
+      "account_aliases": [],
+      "token_env": "FB_PAGE_ACCESS_TOKEN_RIABIZ_EN",
+      "user_id_env": "FB_PAGE_ID_RIABIZ_EN",
+      "comments": "canned",
+      "dms": "persona",
+      "reply_language": "English"
     }
   },
   "feedback": {
