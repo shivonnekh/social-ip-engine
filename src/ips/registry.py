@@ -31,6 +31,7 @@ at once.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
@@ -40,7 +41,8 @@ _REPO_ROOT: Final[Path] = Path(__file__).resolve().parent.parent.parent
 IPS_DIR: Final[Path] = _REPO_ROOT / "data" / "ips"
 
 _VALID_LANGUAGES: Final[frozenset[str]] = frozenset({"en", "yue"})
-_VALID_CHANNEL_LANGUAGES: Final[frozenset[str]] = _VALID_LANGUAGES | {"es"}
+# A channel may be in any language: "en", "yue", "es", "tw", ...
+_CHANNEL_LANGUAGE: Final = re.compile(r"[a-z]{2,3}")
 _VALID_CHANNEL_MODES: Final[frozenset[str]] = frozenset({"canned", "persona", "off"})
 
 
@@ -177,9 +179,8 @@ def _parse_channel(name: str, spec: object, file: Path) -> ChannelConfig:
     if not isinstance(reply_language, str):
         raise _fail(file, f"channels.{name}.reply_language must be a string")
     language = spec.get("language", "")
-    if language and language not in _VALID_CHANNEL_LANGUAGES:
-        raise _fail(
-            file, f"channels.{name}.language must be one of {sorted(_VALID_CHANNEL_LANGUAGES)}")
+    if language and not (isinstance(language, str) and _CHANNEL_LANGUAGE.fullmatch(language)):
+        raise _fail(file, f"channels.{name}.language must be a short code such as 'es'")
     via_page = spec.get("via_page", False)
     if not isinstance(via_page, bool):
         raise _fail(file, f"channels.{name}.via_page must be true or false")

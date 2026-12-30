@@ -15,7 +15,11 @@ from src.ips import registry
 HK_PAGE, HK_IG = "1543571922172731", "17841462069023596"
 ES_PAGE, ES_IG = "1607418385778948", "17841439789297918"
 EN_IG = "17841450970892002"
+TW_PAGE, TW_IG = "1541977369000962", "17841413362805330"
+ZH_PAGE, ZH_IG = "1532303576636579", "17841430313306022"
 JACKIE_IG = "27252162571115149"
+RIABIZ = registry.get("ria").channels
+RIABIZ_IGS = {c.account_id for name, c in RIABIZ.items() if name.startswith("instagram")}
 
 
 def _cjk(text: str) -> bool:
@@ -27,6 +31,10 @@ def _cjk(text: str) -> bool:
     (HK_IG, ("RiaBiz", "想上架", "點登記", "invite"), "免費上架"),
     (ES_PAGE, ("RiaBiz", "quiero registrar mi negocio", "Registro", "invite"), "Regístralo gratis"),
     (ES_IG, ("RiaBiz", "quiero registrar mi negocio", "Registro", "invite"), "Regístralo gratis"),
+    (TW_PAGE, ("RiaBiz", "想上架", "怎麼登記", "註冊", "invite"), "免費上架"),
+    (TW_IG, ("RiaBiz", "想上架", "怎麼登記", "註冊", "invite"), "免費上架"),
+    (ZH_PAGE, ("RiaBiz", "想上架", "怎么登记", "注册", "invite"), "免费上架"),
+    (ZH_IG, ("RiaBiz", "想上架", "怎么登记", "注册", "invite"), "免费上架"),
     (EN_IG, ("RiaBiz", "get listed", "想上架", "invite"), "List yours free"),
 ])
 def test_keywords_answer_in_the_accounts_language(account, texts, expected):
@@ -34,15 +42,26 @@ def test_keywords_answer_in_the_accounts_language(account, texts, expected):
     for text in texts:
         rule = comment_rules.match(text, account_id=account)
         assert rule is not None and expected in rule.dm_text, (account, text)
-        assert _cjk(rule.public_ack) == (expected == "免費上架")
+        assert _cjk(rule.public_ack) == _cjk(expected)
 
 
-@pytest.mark.parametrize("account", [HK_PAGE, HK_IG, ES_PAGE, ES_IG])
-def test_each_account_has_a_fixed_language_and_its_own_greeting(account):
-    ip = registry.for_account(account)
-    channel = next(c for c in ip.channels.values() if c.account_id == account)
+@pytest.mark.parametrize("name", sorted(RIABIZ))
+def test_every_account_is_fully_set_up(name):
+    """Runs for every channel in ip.json, so a new language cannot be half connected."""
+    channel, ip = RIABIZ[name], registry.get("ria")
     persona = json.loads(ip.persona_path.read_text(encoding="utf-8"))
-    assert channel.reply_language in persona["greeting_bubbles_by_language"]
+    assert channel.reply_language
+    assert channel.reply_language in persona["greeting_bubbles_by_language"] \
+        or channel.reply_language == "English"
+    assert channel.via_page == name.startswith("instagram")
+    language = registry.account_language(channel.account_id)
+    partners = [c for c in RIABIZ.values() if c.token_env == channel.token_env]
+    assert len(partners) == 2, "a Facebook Page and its Instagram share one token"
+    assert {registry.account_language(c.account_id) for c in partners} == {language}
+    comment_rules._load_raw.cache_clear()
+    rule = comment_rules.match("RiaBiz", account_id=channel.account_id)
+    assert rule is not None and rule.language == language and rule.public_ack
+    assert len(rule.dm_text.encode("utf-8")) <= 1000  # Instagram's limit
 
 
 def _capture(monkeypatch):
@@ -122,22 +141,22 @@ def test_each_account_is_answered_on_exactly_one_route(monkeypatch):
     def post(path, secret):
         seen.clear()
         raw = json.dumps({"object": "instagram", "entry": [
-            _dm(account, f"{path}-{account}") for account in (EN_IG, HK_IG, ES_IG, JACKIE_IG)]}).encode()
+            _dm(account, f"{path}-{account}") for account in (*RIABIZ_IGS, JACKIE_IG)]}).encode()
         header = "sha256=" + hmac.new(secret, raw, hashlib.sha256).hexdigest()
         with TestClient(app) as client:
             return client.post(path, content=raw, headers={"X-Hub-Signature-256": header}).status_code
 
-    assert post("/webhook/instagram-page", b"fb") == 200 and sorted(seen) == sorted([EN_IG, HK_IG, ES_IG])
+    assert post("/webhook/instagram-page", b"fb") == 200 and sorted(seen) == sorted(RIABIZ_IGS)
     assert post("/webhook/instagram", b"ig") == 200 and seen == [JACKIE_IG]
     assert post("/webhook/instagram-page", b"ig") == 401 and seen == []
 
 
 def test_every_riabiz_instagram_goes_through_its_page():
-    assert registry.via_page_accounts() == {EN_IG, HK_IG, ES_IG}
+    assert registry.via_page_accounts() == RIABIZ_IGS
 
 
 def test_missed_comments_are_swept_on_every_instagram_account():
-    assert {EN_IG, HK_IG, ES_IG} <= set(reconciliation._active_ig_accounts())
+    assert RIABIZ_IGS <= set(reconciliation._active_ig_accounts())
 
 
 @pytest.mark.asyncio

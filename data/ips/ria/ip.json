@@ -65,6 +65,48 @@
       "reply_language": "Spanish",
       "language": "es",
       "via_page": true
+    },
+    "facebook_tw": {
+      "account_id": "1541977369000962",
+      "token_env": "FB_PAGE_ACCESS_TOKEN_RIABIZ_TW",
+      "user_id_env": "FB_PAGE_ID_RIABIZ_TW",
+      "account_aliases": [],
+      "comments": "canned",
+      "dms": "persona",
+      "reply_language": "Traditional Chinese as written in Taiwan (Taiwan Mandarin, never Cantonese)",
+      "language": "tw"
+    },
+    "instagram_tw": {
+      "account_id": "17841413362805330",
+      "token_env": "FB_PAGE_ACCESS_TOKEN_RIABIZ_TW",
+      "user_id_env": "IG_USER_ID_RIABIZ_TW",
+      "account_aliases": [],
+      "comments": "canned",
+      "dms": "persona",
+      "reply_language": "Traditional Chinese as written in Taiwan (Taiwan Mandarin, never Cantonese)",
+      "language": "tw",
+      "via_page": true
+    },
+    "facebook_zh": {
+      "account_id": "1532303576636579",
+      "token_env": "FB_PAGE_ACCESS_TOKEN_RIABIZ_ZH",
+      "user_id_env": "FB_PAGE_ID_RIABIZ_ZH",
+      "account_aliases": [],
+      "comments": "canned",
+      "dms": "persona",
+      "reply_language": "Mandarin in Simplified Chinese characters",
+      "language": "zh"
+    },
+    "instagram_zh": {
+      "account_id": "17841430313306022",
+      "token_env": "FB_PAGE_ACCESS_TOKEN_RIABIZ_ZH",
+      "user_id_env": "IG_USER_ID_RIABIZ_ZH",
+      "account_aliases": [],
+      "comments": "canned",
+      "dms": "persona",
+      "reply_language": "Mandarin in Simplified Chinese characters",
+      "language": "zh",
+      "via_page": true
     }
   },
   "feedback": {
