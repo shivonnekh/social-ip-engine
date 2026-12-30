@@ -24,6 +24,14 @@
     "Spanish": [
       "¡Hola! 👋 ¿Tienes un negocio? RiaBiz le da una página gratis que pueden leer los clientes y los asistentes de IA como ChatGPT, para que te encuentren clientes nuevos.",
       "Regístralo gratis: https://riabiz.ai/welcome\n\nO deja aquí cualquier pregunta o comentario. Nuestro equipo lee todos los mensajes."
+    ],
+    "Traditional Chinese as written in Taiwan (Taiwan Mandarin, never Cantonese)": [
+      "嗨！👋 你有自己的店或生意嗎？RiaBiz 免費幫你開一個專屬頁面，客人和 ChatGPT 這類 AI 助理都看得到，讓新客人找到你。",
+      "免費上架：https://riabiz.ai/welcome\n\n有問題或意見，直接在這裡留言就可以，我們團隊會看每一則訊息。"
+    ],
+    "Mandarin in Simplified Chinese characters": [
+      "你好！👋 你在做生意吗？RiaBiz 免费帮你开一个专属页面，客人和 ChatGPT 这类 AI 助手都看得到，让新客人找到你。",
+      "免费上架：https://riabiz.ai/welcome\n\n有问题或意见，直接在这里留言就可以，我们团队会看每一条消息。"
     ]
   },
   "greeting_media_url": "",
