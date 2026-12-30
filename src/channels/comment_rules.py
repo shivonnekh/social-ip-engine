@@ -63,13 +63,17 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
+import unicodedata
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Final
 
 from rapidfuzz import fuzz
+from rapidfuzz.distance import OSA
 
+from src.channels import content_ctas
 from src.ips import registry as ip_registry
 
 logger = logging.getLogger("channels.comment_rules")
@@ -113,6 +117,14 @@ class CommentReply:
     use_agent: bool = False
     accounts: tuple[str, ...] = ()
     language: str = ""                # "en" | "yue" | "" (any)
+    content_id: str = ""              # set when the rule belongs to one piece of content
+    posts: tuple[str, ...] = ()       # only comments under these posts (empty = anywhere)
+    follow_up: str = ""               # what the AI should know in the chat afterwards
+
+    @property
+    def sent_key(self) -> str:
+        """Identifies this reply in a user's ``guides_sent``, so nobody gets it twice."""
+        return f"content:{self.content_id}" if self.content_id else self.keyword
 
     @property
     def all_images(self) -> list[str]:
@@ -183,7 +195,67 @@ def _load_raw(path_str: str, mtime: float) -> tuple[CommentReply, ...]:
     return tuple(rules)
 
 
+# Letters and digits, but not Chinese: "想要menu呀" still contains the word "menu".
+_CONTENT_TYPO_MIN_LEN: Final = 6  # shorter words are one letter from another ("start", "smart")
+_LATIN: Final = r"[0-9A-Za-z\u00c0-\u024f]"
+
+
+def _content_rules() -> tuple[CommentReply, ...]:
+    """Per-content replies as rules, the ones tied to a post first."""
+    rules = [
+        CommentReply(
+            keyword=keyword, dm_text=r.dm_text, image_urls=r.image_urls, public_ack=r.public_ack,
+            use_agent=r.use_ai, accounts=r.accounts, language=r.language,
+            content_id=r.content_id, posts=r.posts, follow_up=r.follow_up,
+        )
+        for r in content_ctas.load() for keyword in r.keywords
+    ]
+    return tuple(sorted(rules, key=lambda rule: (not rule.posts, -len(rule.keyword))))
+
+
+def _keyword_in(rule: CommentReply, haystack: str) -> bool:
+    """General rules match anywhere in the text. A content keyword in Latin letters must be a
+    whole word, so "ai" does not fire on "paid"."""
+    if not rule.keyword:
+        return False
+    if not rule.content_id:
+        return rule.keyword in haystack
+    keyword, haystack = fold(rule.keyword), fold(haystack)
+    pattern = f"(?<!{_LATIN}){re.escape(keyword)}(?!{_LATIN})"
+    if not re.match(_LATIN, keyword[0]):
+        pattern = pattern.removeprefix(f"(?<!{_LATIN})")
+    if not re.match(_LATIN, keyword[-1]):
+        pattern = pattern.removesuffix(f"(?!{_LATIN})")
+    return re.search(pattern, haystack) is not None
+
+
+def fold(text: str) -> str:
+    """Lower case without accents, so "menú" and "menu" are the same keyword."""
+    decomposed = unicodedata.normalize("NFD", text.lower())
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+def _content_typo(rule: CommentReply, haystack: str) -> bool:
+    """One typo in one word. The general typo score also accepts a keyword inside a longer
+    word ("start" in "restarted"), which a content keyword must not."""
+    keyword = fold(rule.keyword)
+    if len(keyword) < _CONTENT_TYPO_MIN_LEN:
+        return False
+    words = re.findall(rf"{_LATIN}+", fold(haystack))
+    return any(OSA.distance(keyword, word) <= 1 for word in words)
+
+
+def _post_allowed(rule: CommentReply, post_id: str) -> bool:
+    """Facebook reports ``<page id>_<post id>``; either form can be configured."""
+    return not rule.posts or post_id in rule.posts or post_id.rpartition("_")[2] in rule.posts
+
+
 def load_rules() -> tuple[CommentReply, ...]:
+    """Every rule in matching order: content replies first, then the general file."""
+    return _content_rules() + _general_rules()
+
+
+def _general_rules() -> tuple[CommentReply, ...]:
     path = _config_path()
     try:
         mtime = path.stat().st_mtime
@@ -301,7 +373,7 @@ def _match_exact(
     rules: tuple[CommentReply, ...], haystack: str, account_id: str | None, expected_lang: str,
 ) -> CommentReply | None:
     for rule in rules:
-        if not (rule.keyword and rule.keyword in haystack):
+        if not _keyword_in(rule, haystack):
             continue
         if not _account_allowed(rule, account_id):
             continue
@@ -340,7 +412,10 @@ def _match_fuzzy(
     for rule in rules:
         if not rule.keyword or len(rule.keyword) < min_len:
             continue
-        score = fuzz.partial_ratio(rule.keyword, haystack)
+        if rule.content_id:
+            score = 100.0 if _content_typo(rule, haystack) else 0.0
+        else:
+            score = fuzz.partial_ratio(rule.keyword, haystack)
         if score < threshold:
             continue
         if not _account_allowed(rule, account_id):
@@ -358,8 +433,13 @@ def _match_fuzzy(
     return best_rule
 
 
-def match(text: str, *, account_id: str | None = None) -> CommentReply | None:
+def match(
+    text: str, *, account_id: str | None = None, post_id: str = "",
+) -> CommentReply | None:
     """Return the best matching rule allowed for this receiving account.
+
+    ``post_id`` is the post a comment is on. A DM has none, so rules tied to a post never
+    match a DM.
 
     Two passes: exact substring match first (unchanged, deterministic,
     first-in-file-order wins — see _match_exact), then — only if nothing
@@ -369,7 +449,7 @@ def match(text: str, *, account_id: str | None = None) -> CommentReply | None:
     """
     haystack = (text or "").lower()
     expected_lang = expected_language(account_id)
-    rules = load_rules()
+    rules = tuple(r for r in load_rules() if _post_allowed(r, post_id))
 
     exact = _match_exact(rules, haystack, account_id, expected_lang)
     if exact is not None:

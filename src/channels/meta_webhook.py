@@ -28,9 +28,15 @@ import os
 import re
 from datetime import datetime
 from collections import OrderedDict
-from typing import Callable, Final
+from typing import Any, Callable, Final
 
-from src.channels import bot_guard, comment_rules, meta_client, unmatched_comment
+from src.channels import (
+    bot_guard,
+    comment_rules,
+    content_ctas,
+    meta_client,
+    unmatched_comment,
+)
 from src.channels.chloe_agent import _is_pure_greeting
 from src.channels.meta_events import (
     IncomingComment,
@@ -507,6 +513,9 @@ _TRIGGER_FILLER_WORDS = frozenset({
     "can", "may", "me", "i", "a", "an", "the", "this", "that",
     # the thing being requested
     "guide", "guides", "info", "protocol", "tips",
+    # Spanish equivalents, without accents
+    "hola", "por", "favor", "gracias", "quiero", "necesito", "dame", "envia", "enviame",
+    "manda", "mandame", "el", "la", "un", "una", "guia",
 })
 # CJK equivalent — request framing + particles + "guide/懶人包" nouns.
 _TRIGGER_FILLER_CJK = frozenset(
@@ -546,6 +555,20 @@ def _is_bare_keyword_trigger(text: str, keyword: str) -> bool:
     return True
 
 
+async def _is_first_content(dm: IncomingDM, pipeline: JessicaPipeline) -> bool:
+    """A keyword inside a real question tells the AI which content it is about, but must not
+    replace the content this person already came from."""
+    crm = getattr(pipeline, "_crm", None)
+    if crm is None:
+        return True
+    try:
+        user = await crm.get_user(dm.crm_key)
+    except Exception:
+        logger.exception("[meta] failed to read content state for %s", dm.crm_key)
+        return False
+    return not content_ctas.follow_up_from_state(getattr(user, "temp_state", None))
+
+
 async def _should_send_canned_for_dm(
     dm: IncomingDM, pipeline: JessicaPipeline, rule=None
 ) -> bool:
@@ -569,8 +592,10 @@ async def _should_send_canned_for_dm(
         return True
     history = list(getattr(user, "conversation_history", []) or [])
     state = dict(getattr(user, "temp_state", {}) or {})
-    if rule is not None and rule.keyword in state.get("guides_sent", []):
+    if rule is not None and rule.sent_key in state.get("guides_sent", []):
         return False
+    if rule is not None and rule.content_id:
+        return True  # they asked for this content by name, even in an ongoing chat
     return not history and not state.get("meta_pending_guide_images")
 
 
@@ -587,10 +612,15 @@ async def _dispatch_dm(dm: IncomingDM, pipeline: JessicaPipeline) -> None:
     # guide (images) directly, skipping the LLM. Same rules as comments.
     # Genuine sentences/questions containing a keyword go to the agent.
     rule = comment_rules.match(dm.text, account_id=dm.recipient_id)
+    fold = comment_rules.fold if rule is not None and rule.content_id else str
+    bare = rule is not None and _is_bare_keyword_trigger(fold(dm.text), fold(rule.keyword))
+    asked_for = None
+    if rule is not None and rule.content_id and (bare or await _is_first_content(dm, pipeline)):
+        asked_for = rule
     if (
         rule is not None
         and not rule.use_agent
-        and _is_bare_keyword_trigger(dm.text, rule.keyword)
+        and bare
         and await _should_send_canned_for_dm(dm, pipeline, rule)
     ):
         await _persist_canned_interaction(
@@ -600,7 +630,8 @@ async def _dispatch_dm(dm: IncomingDM, pipeline: JessicaPipeline) -> None:
             inbound_message_id=dm.message_id,
             outbound_text=rule.dm_text,
             image_urls=rule.all_images,
-            keyword=rule.keyword,
+            keyword=rule.sent_key,
+            content_state=_content_state(rule, dm.recipient_id),
         )
         await _send_canned_to_user(
             dm.sender_id, rule, platform=dm.platform, account_id=dm.recipient_id
@@ -618,7 +649,8 @@ async def _dispatch_dm(dm: IncomingDM, pipeline: JessicaPipeline) -> None:
     if _agent is not None:
         try:
             reply = await _agent.respond(
-                crm_key=dm.crm_key, user_message=dm.text, message_id=dm.message_id
+                crm_key=dm.crm_key, user_message=dm.text, message_id=dm.message_id,
+                **_content_kwargs(asked_for, dm.recipient_id),
             )
             bubbles = [b for b in reply.bubbles if b.strip()]
             media_by_idx = _group_media(reply.media)
@@ -790,14 +822,18 @@ async def handle_comment(comment: IncomingComment, pipeline: JessicaPipeline) ->
         logger.info("[meta] duplicate comment intent %s — already handled", intent_key)
         return
 
-    rule = comment_rules.match(comment.text, account_id=comment.recipient_id or None)
+    rule = comment_rules.match(
+        comment.text, account_id=comment.recipient_id or None, post_id=comment.media_id)
     if rule is None:
         logger.info("[meta] comment %s: no rule match — skipping", comment.comment_id)
         await unmatched_comment.handle_unmatched_comment(comment, pipeline)
         return
 
     try:
-        if rule.use_agent:
+        if rule.use_agent and rule.content_id:
+            # The account's own AI. _comment_via_agent below is the TCM pipeline.
+            sent = await _comment_via_account_agent(comment, rule)
+        elif rule.use_agent:
             sent = await _comment_via_agent(comment, pipeline)
         else:
             sent = await _comment_via_canned(comment, rule, pipeline)
@@ -860,7 +896,8 @@ async def _comment_via_canned(
             outbound_text=rule.dm_text,
             image_urls=rule.all_images,
             pending_images=True,
-            keyword=rule.keyword,
+            keyword=rule.sent_key,
+            content_state=_content_state(rule, comment.recipient_id),
         )
     return True
 
@@ -909,7 +946,23 @@ async def _comment_via_agent(comment: IncomingComment, pipeline: JessicaPipeline
     return True
 
 
-async def _comment_via_account_agent(comment: IncomingComment) -> bool:
+def _content_kwargs(
+    rule: comment_rules.CommentReply | None, account_id: str | None,
+) -> dict[str, Any]:
+    """Extra ``respond`` arguments when the message asked for one piece of content."""
+    state = _content_state(rule, account_id) if rule is not None else {}
+    return {"content_state": state} if state else {}
+
+
+def _content_state(
+    rule: comment_rules.CommentReply, account_id: str | None,
+) -> dict[str, Any]:
+    return content_ctas.state_for(rule.content_id, account_id or "") if rule.content_id else {}
+
+
+async def _comment_via_account_agent(
+    comment: IncomingComment, rule: comment_rules.CommentReply | None = None,
+) -> bool:
     """Catch-all DM for accounts with a registered ChloeAgent (e.g. Jackie).
 
     Uses the commenter's IG id as the CRM key so each unique commenter gets
@@ -924,8 +977,14 @@ async def _comment_via_account_agent(comment: IncomingComment) -> bool:
             crm_key=comment.crm_key,
             user_message=comment.text,
             message_id=comment.comment_id,
+            **_content_kwargs(rule, comment.recipient_id),
         )
         bubbles = [b for b in reply.bubbles if b.strip()]
+        if rule is not None:
+            if reply.failed:
+                return False  # not handled, so the same comment can be answered later
+            # Only the private reply is sure to arrive before the person writes back.
+            bubbles = [content_ctas.join_to_fit(bubbles)] if bubbles else []
     except Exception:  # noqa: BLE001
         logger.exception("[meta] account agent failed for comment %s", comment.comment_id)
         return False
@@ -1019,6 +1078,7 @@ async def _persist_canned_interaction(
     image_urls: list[str],
     pending_images: bool = False,
     keyword: str | None = None,
+    content_state: dict[str, Any] | None = None,
 ) -> None:
     """Store canned guide exchanges so later agent replies have context."""
     crm = getattr(pipeline, "_crm", None)
@@ -1037,6 +1097,9 @@ async def _persist_canned_interaction(
             if keyword not in already:
                 state["guides_sent"] = [*already, keyword]
                 state_dirty = True
+        if content_state:
+            state.update(content_state)
+            state_dirty = True
         if state_dirty:
             await crm.save_user(user.with_updates(temp_state=state))
         now = datetime.utcnow()
