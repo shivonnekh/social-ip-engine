@@ -58,6 +58,7 @@ def captions(world, monkeypatch):  # noqa: F811
     lookup = Lookup()
     lookup.calls = []
     monkeypatch.setattr(meta_client, "get_post_caption", lookup)
+    monkeypatch.setattr(meta_webhook, "_CAPTION_RETRY_PAUSES_S", (0, 0))
     return lookup
 
 
@@ -340,3 +341,28 @@ def test_whole_comment_must_be_true_or_false():
     entry["replies"]["en"]["whole_comment"] = "yes"
     replies, problems = content_ctas.parse([entry], registry.get("ria"))
     assert replies == () and "whole_comment" in problems[0]
+
+
+async def test_a_lookup_that_recovers_still_answers(captions, world, monkeypatch):  # noqa: F811
+    answers = [None, None, CAPTION]
+
+    async def flaky(*_args, **_kwargs):
+        return answers.pop(0)
+
+    monkeypatch.setattr(meta_client, "get_post_caption", flaky)
+    await meta_webhook.handle_comment(_comment("yes"), world.pipeline)
+    assert world.sent == [("private", "You said yes")] and answers == []
+
+
+async def test_a_lookup_that_never_works_alerts_the_team(
+    captions, world, monkeypatch,  # noqa: F811
+):
+    alerts = []
+
+    async def alert(key, text):
+        alerts.append((key, text))
+
+    monkeypatch.setattr(meta_webhook, "send_ops_alert", alert)
+    captions.value = None
+    await meta_webhook.handle_comment(_comment("yes"), world.pipeline)
+    assert world.sent == [] and len(captions.calls) == 3 and len(alerts) == 1

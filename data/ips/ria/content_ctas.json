@@ -21,7 +21,10 @@
           "yes",
           "有",
           "有呀",
-          "有我"
+          "有我",
+          "有啊",
+          "有喇",
+          "有喎"
         ],
         "caption_match": "全州邊間貼膜最好",
         "whole_comment": true,
@@ -47,7 +50,9 @@
         "keywords": [
           "yes",
           "有",
-          "有我"
+          "有我",
+          "有的",
+          "有啊"
         ],
         "caption_match": "哪家贴膜最好",
         "whole_comment": true,
@@ -60,7 +65,10 @@
         "keywords": [
           "yes",
           "有",
-          "有我"
+          "有我",
+          "有的",
+          "有啊",
+          "有喔"
         ],
         "caption_match": "哪家貼膜最好",
         "whole_comment": true,
@@ -78,7 +86,8 @@
         "keywords": [
           "no",
           "no it didn't",
-          "nope"
+          "nope",
+          "not yet"
         ],
         "caption_match": "see whose name comes up",
         "whole_comment": true,
@@ -92,7 +101,10 @@
           "no",
           "冇",
           "冇呀",
-          "沒有"
+          "沒有",
+          "冇啊",
+          "冇喎",
+          "未有"
         ],
         "caption_match": "全州邊間貼膜最好",
         "whole_comment": true,
@@ -104,7 +116,8 @@
       "es": {
         "keywords": [
           "no",
-          "no salió"
+          "no salió",
+          "todavía no"
         ],
         "caption_match": "nombra ChatGPT cuando alguien pregunta",
         "whole_comment": true,
@@ -117,7 +130,10 @@
         "keywords": [
           "no",
           "没有",
-          "沒有"
+          "沒有",
+          "没有呢",
+          "没有啊",
+          "还没有"
         ],
         "caption_match": "哪家贴膜最好",
         "whole_comment": true,
@@ -130,7 +146,10 @@
         "keywords": [
           "no",
           "沒有",
-          "没有"
+          "没有",
+          "沒有耶",
+          "沒有啊",
+          "還沒有"
         ],
         "caption_match": "哪家貼膜最好",
         "whole_comment": true,
