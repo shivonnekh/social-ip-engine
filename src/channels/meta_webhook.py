@@ -56,6 +56,8 @@ APP_ENV: Final[str] = os.environ.get("APP_ENV", "development").lower()
 _BUBBLE_PAUSE_S: Final[float] = 0.6
 _MEDIA_PAUSE_S: Final[float] = 0.8
 _DEDUP_MAX: Final[int] = 2048
+# Meta never resends a comment it was told we received, so failed caption lookups retry here.
+_CAPTION_RETRY_PAUSES_S: Final[tuple[float, ...]] = (5.0, 30.0)
 
 
 # ---------------------------------------------------------------------------
@@ -822,8 +824,12 @@ async def handle_comment(comment: IncomingComment, pipeline: JessicaPipeline) ->
         logger.info("[meta] duplicate comment intent %s — already handled", intent_key)
         return
 
-    rule = comment_rules.match(
-        comment.text, account_id=comment.recipient_id or None, post_id=comment.media_id)
+    rule, lookup_failed = await _match_comment(comment)
+    if rule is None and lookup_failed:
+        # It may belong to a caption rule, so it is not treated as unmatched or as handled.
+        await _release_webhook_event(comment.comment_id, "comment", pipeline)
+        await _release_webhook_event(intent_key, "comment_intent", pipeline)
+        return
     if rule is None:
         logger.info("[meta] comment %s: no rule match — skipping", comment.comment_id)
         await unmatched_comment.handle_unmatched_comment(comment, pipeline)
@@ -869,6 +875,36 @@ async def handle_comment(comment: IncomingComment, pipeline: JessicaPipeline) ->
             comment.comment_id, rule.public_ack, platform=comment.platform,
             account_id=comment.recipient_id or None,
         )
+
+
+async def _match_comment(
+    comment: IncomingComment,
+) -> tuple[comment_rules.CommentReply | None, bool]:
+    """The rule for this comment, and whether a caption it needed could not be looked up."""
+    account_id = comment.recipient_id or None
+    caption: str | None = ""
+    if comment.media_id and comment_rules.needs_caption(comment.text, account_id=account_id):
+        caption = await _caption_with_retries(comment)
+    rule = comment_rules.match(
+        comment.text, account_id=account_id, post_id=comment.media_id, caption=caption or "")
+    return rule, caption is None
+
+
+async def _caption_with_retries(comment: IncomingComment) -> str | None:
+    """The post's caption, or None after every try failed, which also alerts the team."""
+    for pause in (0.0, *_CAPTION_RETRY_PAUSES_S):
+        await asyncio.sleep(pause)
+        caption = await meta_client.get_post_caption(
+            comment.media_id, platform=comment.platform,
+            account_id=comment.recipient_id or None)
+        if caption is not None:
+            return caption
+    await send_ops_alert(
+        f"caption_lookup_{comment.platform}_{comment.media_id}",
+        f"🟡 Could not read the caption of {comment.platform} post {comment.media_id}, so "
+        f"comment {comment.comment_id} may be missing its reply.",
+    )
+    return None
 
 
 async def _comment_via_canned(

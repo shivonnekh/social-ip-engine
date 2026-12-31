@@ -239,6 +239,7 @@ def test_comment_rules_match(tmp_path, monkeypatch):
 @pytest.mark.unit
 def test_comment_rules_missing_file(monkeypatch):
     monkeypatch.setenv("COMMENT_RESPONSES_PATH", "/no/such/file.json")
+    monkeypatch.setattr(comment_rules.content_ctas, "load", lambda: ())  # a separate file
     comment_rules._load_raw.cache_clear()
     assert comment_rules.load_rules() == ()
     assert comment_rules.match("gut") is None

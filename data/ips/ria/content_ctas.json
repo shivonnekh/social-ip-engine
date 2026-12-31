@@ -1,1 +1,163 @@
-[]
+[
+  {
+    "id": "wrap-shop-yes",
+    "replies": {
+      "en": {
+        "keywords": [
+          "yes",
+          "yes it did",
+          "yep",
+          "yeah"
+        ],
+        "caption_match": "see whose name comes up",
+        "whole_comment": true,
+        "mode": "fixed",
+        "dm_text": "Nice, ChatGPT named you this time. Now check what it says about you: are your prices, hours and area right? Then ask again in a new chat next week, because answers change. Want a free page that AI assistants can read? Reply GET LISTED and I'll walk you through it.",
+        "public_ack": "Sent you a DM! ✨",
+        "follow_up": "They came from our video about asking ChatGPT who is the best at what they do in their town, and answered that ChatGPT did name their business. We already sent them two checks and invited them to reply \"GET LISTED\" to list their business. If they reply that, or say yes to it, send https://riabiz.ai/welcome and the three steps: paste their website or social media link, fill in what is missing, enter the code sent to their email. Listing is free. Never promise that ChatGPT will name or recommend them."
+      },
+      "yue": {
+        "keywords": [
+          "yes",
+          "有",
+          "有呀",
+          "有我",
+          "有啊",
+          "有喇",
+          "有喎"
+        ],
+        "caption_match": "全州邊間貼膜最好",
+        "whole_comment": true,
+        "mode": "fixed",
+        "dm_text": "好嘢，今次 ChatGPT 有講你個名。再睇吓佢講你嘅價錢、營業時間同地區啱唔啱。下星期開個新 chat 再問一次，因為答案會變。想有個 AI 讀到嘅免費專頁？回我「上架」，我帶你做。",
+        "public_ack": "已經私訊你 ✨",
+        "follow_up": "They came from our video about asking ChatGPT who is the best at what they do in their town, and answered that ChatGPT did name their business. We already sent them two checks and invited them to reply \"上架\" to list their business. If they reply that, or say yes to it, send https://riabiz.ai/welcome and the three steps: paste their website or social media link, fill in what is missing, enter the code sent to their email. Listing is free. Never promise that ChatGPT will name or recommend them."
+      },
+      "es": {
+        "keywords": [
+          "sí",
+          "yes",
+          "sí salió"
+        ],
+        "caption_match": "nombra ChatGPT cuando alguien pregunta",
+        "whole_comment": true,
+        "mode": "fixed",
+        "dm_text": "¡Bien! Esta vez ChatGPT te nombró. Ahora revisa lo que dice de ti: ¿están bien tus precios, horarios y zona? Vuelve a preguntar en un chat nuevo la próxima semana, porque las respuestas cambian. ¿Quieres una página gratis que los asistentes de IA puedan leer? Responde REGISTRAR y te guío.",
+        "public_ack": "¡Te escribimos por mensaje! ✨",
+        "follow_up": "They came from our video about asking ChatGPT who is the best at what they do in their town, and answered that ChatGPT did name their business. We already sent them two checks and invited them to reply \"REGISTRAR\" to list their business. If they reply that, or say yes to it, send https://riabiz.ai/welcome and the three steps: paste their website or social media link, fill in what is missing, enter the code sent to their email. Listing is free. Never promise that ChatGPT will name or recommend them."
+      },
+      "zh": {
+        "keywords": [
+          "yes",
+          "有",
+          "有我",
+          "有的",
+          "有啊"
+        ],
+        "caption_match": "哪家贴膜最好",
+        "whole_comment": true,
+        "mode": "fixed",
+        "dm_text": "不错，这次 ChatGPT 说出了你的名字。再看看它说的价钱、营业时间和地区对不对。下星期开个新对话再问一次，因为答案会变。想要一个 AI 读得到的免费专页？回我「上架」，我带你做。",
+        "public_ack": "已经私信给你了 ✨",
+        "follow_up": "They came from our video about asking ChatGPT who is the best at what they do in their town, and answered that ChatGPT did name their business. We already sent them two checks and invited them to reply \"上架\" to list their business. If they reply that, or say yes to it, send https://riabiz.ai/welcome and the three steps: paste their website or social media link, fill in what is missing, enter the code sent to their email. Listing is free. Never promise that ChatGPT will name or recommend them."
+      },
+      "tw": {
+        "keywords": [
+          "yes",
+          "有",
+          "有我",
+          "有的",
+          "有啊",
+          "有喔"
+        ],
+        "caption_match": "哪家貼膜最好",
+        "whole_comment": true,
+        "mode": "fixed",
+        "dm_text": "不錯，這次 ChatGPT 說出了你的名字。再看看它說的價格、營業時間和地區對不對。下星期開個新對話再問一次，因為答案會變。想要一個 AI 讀得到的免費專頁？回我「上架」，我帶你做。",
+        "public_ack": "已經私訊給你囉 ✨",
+        "follow_up": "They came from our video about asking ChatGPT who is the best at what they do in their town, and answered that ChatGPT did name their business. We already sent them two checks and invited them to reply \"上架\" to list their business. If they reply that, or say yes to it, send https://riabiz.ai/welcome and the three steps: paste their website or social media link, fill in what is missing, enter the code sent to their email. Listing is free. Never promise that ChatGPT will name or recommend them."
+      }
+    }
+  },
+  {
+    "id": "wrap-shop-no",
+    "replies": {
+      "en": {
+        "keywords": [
+          "no",
+          "no it didn't",
+          "nope",
+          "not yet"
+        ],
+        "caption_match": "see whose name comes up",
+        "whole_comment": true,
+        "mode": "fixed",
+        "dm_text": "Don't worry, one answer isn't final. Ask once or twice more in new chats. Then check that your business name, services, area and hours are the same everywhere online. Want a free page that AI assistants can read? Reply GET LISTED and I'll walk you through it.",
+        "public_ack": "Sent you a DM! ✨",
+        "follow_up": "They came from our video about asking ChatGPT who is the best at what they do in their town, and answered that ChatGPT did not name their business. We already sent them two checks and invited them to reply \"GET LISTED\" to list their business. If they reply that, or say yes to it, send https://riabiz.ai/welcome and the three steps: paste their website or social media link, fill in what is missing, enter the code sent to their email. Listing is free. Never promise that ChatGPT will name or recommend them."
+      },
+      "yue": {
+        "keywords": [
+          "no",
+          "冇",
+          "冇呀",
+          "沒有",
+          "冇啊",
+          "冇喎",
+          "未有"
+        ],
+        "caption_match": "全州邊間貼膜最好",
+        "whole_comment": true,
+        "mode": "fixed",
+        "dm_text": "唔使急，一次答案唔係定案。開新 chat 再問一兩次。跟住睇吓你嘅店名、服務、地區同營業時間，喺網上每個地方係咪都一樣。想有個 AI 讀到嘅免費專頁？回我「上架」，我帶你做。",
+        "public_ack": "已經私訊你 ✨",
+        "follow_up": "They came from our video about asking ChatGPT who is the best at what they do in their town, and answered that ChatGPT did not name their business. We already sent them two checks and invited them to reply \"上架\" to list their business. If they reply that, or say yes to it, send https://riabiz.ai/welcome and the three steps: paste their website or social media link, fill in what is missing, enter the code sent to their email. Listing is free. Never promise that ChatGPT will name or recommend them."
+      },
+      "es": {
+        "keywords": [
+          "no",
+          "no salió",
+          "todavía no"
+        ],
+        "caption_match": "nombra ChatGPT cuando alguien pregunta",
+        "whole_comment": true,
+        "mode": "fixed",
+        "dm_text": "No te preocupes, una sola respuesta no es definitiva. Pregunta una o dos veces más en chats nuevos. Luego revisa que el nombre, los servicios, la zona y los horarios de tu negocio sean iguales en todos lados. ¿Quieres una página gratis que los asistentes de IA puedan leer? Responde REGISTRAR y te guío.",
+        "public_ack": "¡Te escribimos por mensaje! ✨",
+        "follow_up": "They came from our video about asking ChatGPT who is the best at what they do in their town, and answered that ChatGPT did not name their business. We already sent them two checks and invited them to reply \"REGISTRAR\" to list their business. If they reply that, or say yes to it, send https://riabiz.ai/welcome and the three steps: paste their website or social media link, fill in what is missing, enter the code sent to their email. Listing is free. Never promise that ChatGPT will name or recommend them."
+      },
+      "zh": {
+        "keywords": [
+          "no",
+          "没有",
+          "沒有",
+          "没有呢",
+          "没有啊",
+          "还没有"
+        ],
+        "caption_match": "哪家贴膜最好",
+        "whole_comment": true,
+        "mode": "fixed",
+        "dm_text": "别急，一次答案不算定案。开新对话再问一两次。然后看看你的店名、服务、地区和营业时间，在网上每个地方是不是都一样。想要一个 AI 读得到的免费专页？回我「上架」，我带你做。",
+        "public_ack": "已经私信给你了 ✨",
+        "follow_up": "They came from our video about asking ChatGPT who is the best at what they do in their town, and answered that ChatGPT did not name their business. We already sent them two checks and invited them to reply \"上架\" to list their business. If they reply that, or say yes to it, send https://riabiz.ai/welcome and the three steps: paste their website or social media link, fill in what is missing, enter the code sent to their email. Listing is free. Never promise that ChatGPT will name or recommend them."
+      },
+      "tw": {
+        "keywords": [
+          "no",
+          "沒有",
+          "没有",
+          "沒有耶",
+          "沒有啊",
+          "還沒有"
+        ],
+        "caption_match": "哪家貼膜最好",
+        "whole_comment": true,
+        "mode": "fixed",
+        "dm_text": "別急，一次答案不算定案。開新對話再問一兩次。然後看看你的店名、服務、地區和營業時間，在網路上每個地方是不是都一樣。想要一個 AI 讀得到的免費專頁？回我「上架」，我帶你做。",
+        "public_ack": "已經私訊給你囉 ✨",
+        "follow_up": "They came from our video about asking ChatGPT who is the best at what they do in their town, and answered that ChatGPT did not name their business. We already sent them two checks and invited them to reply \"上架\" to list their business. If they reply that, or say yes to it, send https://riabiz.ai/welcome and the three steps: paste their website or social media link, fill in what is missing, enter the code sent to their email. Listing is free. Never promise that ChatGPT will name or recommend them."
+      }
+    }
+  }
+]

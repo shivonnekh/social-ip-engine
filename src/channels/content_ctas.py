@@ -10,6 +10,12 @@ served only on that IP's accounts in that language::
           "keywords": ["menu"],                what people comment or DM
           "posts": ["1789..."],                optional: only comments under these posts. Instagram
                                                media id, or Facebook post id (not the video id)
+          "caption_match": "spring menu",      optional: only comments under a post whose caption
+                                               contains this (case and spacing do not matter).
+                                               With "posts" too, either one is enough
+          "whole_comment": true,               optional: the keyword must be the whole comment,
+                                               apart from punctuation, spaces and emoji. For
+                                               answers such as YES and NO
           "mode": "fixed",                     "fixed" sends dm_text, "ai": the account's AI answers
           "dm_text": "Here is the guide...",   required for "fixed", at most 1000 bytes
                                                (about 330 Chinese characters)
@@ -29,6 +35,7 @@ from __future__ import annotations
 
 import json
 import logging
+import unicodedata
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -44,7 +51,8 @@ MAX_TEXT_BYTES = 1000  # Instagram rejects a longer message
 _STATE_KEY = "content_cta"
 _ENTRY_KEYS = frozenset({"id", "replies"})
 _REPLY_KEYS = frozenset(
-    {"keywords", "posts", "mode", "dm_text", "image_urls", "public_ack", "follow_up"})
+    {"keywords", "posts", "caption_match", "whole_comment", "mode", "dm_text", "image_urls", "public_ack",
+     "follow_up"})
 
 
 @dataclass(frozen=True)
@@ -59,6 +67,13 @@ class ContentReply:
     image_urls: tuple[str, ...]
     public_ack: str
     follow_up: str
+    caption_match: str = ""  # normalised
+    whole_comment: bool = False
+
+
+def normalise(text: str) -> str:
+    """How captions are compared: same width, same case, single spaces."""
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
 
 
 def _accounts_by_language(ip: ip_registry.IPRecord) -> dict[str, tuple[str, ...]]:
@@ -98,12 +113,18 @@ def _parse_reply(
     mode = spec.get("mode", "fixed")
     if mode not in _MODES:
         raise ValueError(f"'mode' must be one of {', '.join(_MODES)}")
+    whole_comment = spec.get("whole_comment", False)
+    if not isinstance(whole_comment, bool):
+        raise ValueError("'whole_comment' must be true or false")
     reply = ContentReply(
         content_id=content_id, language=language, accounts=accounts[language],
         keywords=tuple(k.lower() for k in _texts(spec, "keywords")), posts=_texts(spec, "posts"),
         use_ai=mode == "ai", dm_text=_text(spec, "dm_text"), image_urls=_texts(spec, "image_urls"),
         public_ack=_text(spec, "public_ack"), follow_up=_text(spec, "follow_up"),
+        caption_match=normalise(_text(spec, "caption_match")), whole_comment=whole_comment,
     )
+    if "caption_match" in spec and not reply.caption_match:
+        raise ValueError("'caption_match' is empty")
     if not reply.keywords:
         raise ValueError("'keywords' is empty")
     if reply.use_ai and not reply.follow_up:
@@ -119,9 +140,11 @@ def _parse_reply(
 
 
 def _clashes(reply: ContentReply, others: list[ContentReply]) -> str:
-    """A keyword already taken for the same language and posts would never fire."""
+    """A keyword already taken for the same language and place would never fire."""
     for other in others:
-        same_place = set(reply.posts) & set(other.posts) or not (reply.posts or other.posts)
+        anywhere = not (reply.posts or reply.caption_match or other.posts or other.caption_match)
+        same_caption = reply.caption_match and reply.caption_match == other.caption_match
+        same_place = anywhere or same_caption or set(reply.posts) & set(other.posts)
         shared = set(reply.keywords) & set(other.keywords)
         if reply.language == other.language and same_place and shared:
             return f"keyword {sorted(shared)[0]!r} is already used by '{other.content_id}'"

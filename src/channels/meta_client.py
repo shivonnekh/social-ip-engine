@@ -37,6 +37,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Final
 
@@ -56,6 +57,11 @@ _TIMEOUT_S: Final[float] = 15.0
 # best-effort diagnostic recovery. Fail fast; /admin/backfill-comments is
 # the durable fallback if this misses.
 _BACKFILL_TIMEOUT_S: Final[float] = 5.0
+
+# The post's own text, per platform.
+_CAPTION_FIELD: Final[dict[Platform, str]] = {"instagram": "caption", "facebook": "message"}
+_CAPTION_CACHE_MAX: Final[int] = 512
+_captions: OrderedDict[tuple[str, str], str] = OrderedDict()
 
 # Per-platform env var names: (access-token var, sender-id var).
 # Per-ACCOUNT credential env var names come from the IP registry
@@ -326,6 +332,45 @@ async def get_comment_from(
             "may be genuinely author-less (e.g. deleted account)", comment_id,
         )
     return from_id, from_username
+
+
+async def get_post_caption(
+    post_id: str, *, platform: Platform = "instagram", account_id: str | None = None,
+) -> str | None:
+    """The text of a post: Instagram ``caption``, Facebook ``message``. Read-only.
+
+    "" when the post has no text, None when it could not be looked up. Only answers are
+    kept in memory, so a failure is asked again next time.
+    """
+    if not post_id:
+        return ""
+    key = (platform, post_id)
+    if key in _captions:
+        _captions.move_to_end(key)
+        return _captions[key]
+    creds = _creds(platform, account_id)
+    if not creds.token:
+        logger.error("[meta] caption lookup failed for %s: no %s token", post_id, platform)
+        return None
+    field = _CAPTION_FIELD[platform]
+    try:
+        async with httpx.AsyncClient(timeout=_BACKFILL_TIMEOUT_S) as client:
+            resp = await client.get(
+                _graph_url(platform, post_id, account_id),
+                params={"fields": field, "access_token": creds.token},
+            )
+        if resp.status_code != 200:
+            logger.error("[meta] caption lookup failed for %s: HTTP %d: %s",
+                         post_id, resp.status_code, resp.text[:200])
+            return None
+        caption = str(resp.json().get(field) or "")
+    except (httpx.HTTPError, ValueError, AttributeError) as exc:
+        logger.error("[meta] caption lookup failed for %s: %s", post_id, type(exc).__name__)
+        return None
+    _captions[key] = caption
+    if len(_captions) > _CAPTION_CACHE_MAX:
+        _captions.popitem(last=False)
+    return caption
 
 
 async def get_ig_username(igsid: str, *, account_id: str) -> str:
