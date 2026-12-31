@@ -179,6 +179,7 @@ async def lifespan(app: FastAPI):
         set_chloe_agent,
         set_social_pipeline,
     )
+    from src.channels import comment_drafts
     from src.channels.unmatched_comment import set_unmatched_comment_deps
 
     chloe_agent = PersonaAgent(client=client, crm=crm,
@@ -198,6 +199,7 @@ async def lifespan(app: FastAPI):
     # DI wiring itself is always correct; the module's own master flag is
     # what actually gates behavior.
     set_unmatched_comment_deps(client, specialists[SpecialistName.FAQ])
+    comment_drafts.set_client(client)
 
     # Per-account persona agents for every other active IP in the registry
     # (e.g. Jackie for jackiechan.tcm), across EVERY platform channel that
@@ -525,6 +527,51 @@ async def admin_backfill_comments(request: Request) -> JSONResponse:
         summary[media_id] = processed
 
     return JSONResponse({"status": "done", "processed": summary})
+
+
+def _has_admin_secret(request: Request) -> bool:
+    expected = os.environ.get("NOTION_SYNC_SECRET", "")
+    given = request.headers.get("X-Sync-Secret", "")
+    return bool(expected) and hmac.compare_digest(given.encode(), expected.encode())
+
+
+@app.get("/admin/comment-drafts")
+async def admin_list_comment_drafts(request: Request, status: str = "pending") -> JSONResponse:
+    """Public-comment answers waiting for the owner. Auth: same as ``/admin/notion-sync``."""
+    if not _has_admin_secret(request):
+        return JSONResponse({"error": "unauthorized"}, status_code=401)
+    return JSONResponse({"drafts": await request.app.state.crm.list_comment_drafts(status)})
+
+
+@app.post("/admin/comment-drafts")
+async def admin_decide_comment_draft(request: Request) -> JSONResponse:
+    """Post or drop ONE draft the owner decided on.
+
+    Body: ``{"comment_id": "...", "action": "send", "text": "..."}`` or ``"action": "dismiss"``.
+    ``text`` is required for a send: it is exactly what the owner approved.
+    """
+    if not _has_admin_secret(request):
+        return JSONResponse({"error": "unauthorized"}, status_code=401)
+    from src.channels import comment_drafts
+
+    body = await request.json()
+    if not isinstance(body, dict):
+        return JSONResponse({"error": "expected an object"}, status_code=400)
+    comment_id, action, text = body.get("comment_id"), body.get("action"), body.get("text")
+    crm = request.app.state.crm
+    if not isinstance(comment_id, str) or not comment_id:
+        return JSONResponse({"error": "missing comment_id"}, status_code=400)
+    if action == "dismiss":
+        if await crm.claim_comment_draft(comment_id) is None:
+            return JSONResponse({"error": "not waiting for approval"}, status_code=409)
+        await crm.finish_comment_draft(comment_id, status="dismissed")
+        return JSONResponse({"status": "dismissed"})
+    if action != "send" or not isinstance(text, str) or not text.strip():
+        return JSONResponse({"error": "need action send with text, or dismiss"}, status_code=400)
+    ok, detail = await comment_drafts.send_draft(crm, comment_id, text)
+    if not ok:
+        return JSONResponse({"error": detail}, status_code=409)
+    return JSONResponse({"status": "sent"})
 
 
 @app.post("/admin/notion-sync")

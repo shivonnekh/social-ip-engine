@@ -1,0 +1,175 @@
+[
+  {
+    "id": "d68",
+    "title": "3 texts to chase an unpaid invoice (without sounding rude)",
+    "sources": "- ChatGPT Free: unlimited everyday text messages, subject to abuse safeguards → https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq (opened 2026-12-29)\n- The three messages are templates written for this video, not real client chats.",
+    "languages": {
+      "en": {
+        "caption": "How do you get a client to pay when they keep saying \"next week\"?\nDay 1 friendly, day 7 clear, day 14 firm. Too angry to write it nicely? Paste your draft into ChatGPT and ask it to keep the amount, the due date and one way to pay. Send this to a friend who's too polite to ask for their money.\n#smallbusiness #invoice #getpaid #ChatGPT #AItips",
+        "script": "New year, old invoices. Here are three texts to chase an unpaid one, and AI can write them all without you sounding rude.\nDay one, friendly: \"Hi, quick reminder that invoice 104 for 450 was due on Friday. Here's the payment link again.\"\nDay seven, clear: \"Following up on invoice 104. Can you confirm when it'll be paid?\"\nDay fourteen, firm: \"Invoice 104 is now two weeks overdue. Please settle it by Friday, or tell me if something's wrong.\"\nTo get your own, paste your angry draft into ChatGPT and ask: \"Make this polite but clear, and keep the amount, the due date and one way to pay.\"\nYou know a friend who's too polite to ask for their money. Send them this."
+      },
+      "yue": {
+        "caption": "客人成日拖數，點樣追先有效？\n第一日輕鬆，第七日講清楚，第十四日堅定。寫到一肚火？將草稿貼落 ChatGPT，叫佢保留金額、到期日同付款方法。轉俾嗰個成日唔好意思開口追數嘅朋友。\n#小生意 #追數 #發票 #ChatGPT #AI小技巧",
+        "script": "新一年，舊數都要收返。追數嘅三個訊息，AI 可以全部幫你寫，又唔會失禮人。\n第一日，輕鬆啲：「你好，提提你 104 號單、四百五，上個禮拜五到期，付款連結再發多次俾你。」\n第七日，講清楚：「跟進返 104 號單，可唔可以話我知幾時過數？」\n第十四日，堅定啲：「104 號單已經過咗期兩個禮拜，麻煩禮拜五前處理，有咩問題就話我知。」\n想整你自己嗰套？將你嬲爆爆寫嘅草稿貼落 ChatGPT，講：「幫我改到有禮貌但講得清楚，保留金額、到期日同一個付款方法。」\n你實有個朋友，成日唔好意思開口追數。轉俾佢啦。"
+      },
+      "es": {
+        "caption": "¿Cómo cobrarle a un cliente que siempre dice \"la próxima semana\"?\nDía 1 amable, día 7 claro, día 14 firme. ¿Te salió un mensaje enojado? Pega el borrador en ChatGPT y pídele que deje el monto, la fecha de vencimiento y una forma de pago. Envíale esto a ese amigo al que le da pena cobrar.\n#PequeñosNegocios #Facturas #Cobros #ChatGPT #ConsejosIA",
+        "script": "Año nuevo, facturas viejas. Tres mensajes para cobrar una factura pendiente, y la IA te los escribe sin que suenes grosero.\nDía uno, amable: Hola, te recuerdo que la factura ciento cuatro, de cuatrocientos cincuenta, venció el viernes. Te mando otra vez el enlace de pago. Día siete, claro: ¿Me confirmas cuándo se pagará la factura ciento cuatro?\nDía catorce, firme: La factura ciento cuatro ya tiene dos semanas de retraso. Por favor, págala antes del viernes, o dime si hay algún problema.\nPara hacer los tuyos, pega tu borrador enojado en ChatGPT y pídele: Hazlo amable pero claro, y deja el monto, la fecha de vencimiento y una forma de pago.\nSeguro tienes un amigo al que le da pena cobrar. Envíale esto."
+      },
+      "zh": {
+        "caption": "客户一直拖着不给钱，怎么讨债才有效？\n第一天轻松，第七天说清楚，第十四天坚定。写得一肚子火？把草稿贴进 ChatGPT，让它保留金额、到期日和付款方式。转给那个总是不好意思开口要钱的朋友。\n#小生意 #催款 #发票 #ChatGPT #AI小技巧",
+        "script": "新的一年，旧账也要收回来。催款的三条信息，AI 可以全部帮你写，还不失礼貌。\n第一天，轻松一点：你好，提醒一下，一零四号账单，四百五十，上周五到期，付款链接再发你一次。第七天，说清楚：跟进一下一零四号账单，可以告诉我什么时候付款吗？\n第十四天，坚定一点：一零四号账单已经逾期两个星期，麻烦周五前处理，有什么问题就告诉我。\n想做你自己的一套？把你气冲冲写的草稿贴进 ChatGPT，说：帮我改得有礼貌但说得清楚，保留金额、到期日和一个付款方式。\n你一定有个朋友，总是不好意思开口要钱。转给他吧。"
+      },
+      "tw": {
+        "caption": "客戶一直拖著不給錢，怎麼討債才有效？\n第一天輕鬆，第七天說清楚，第十四天堅定。寫得一肚子火？把草稿貼進 ChatGPT，讓它保留金額、到期日和付款方式。轉給那個總是不好意思開口要錢的朋友。\n#小生意 #催款 #發票 #ChatGPT #AI小技巧",
+        "script": "新的一年，舊帳也要收回來。催款的三條訊息，AI 可以全部幫你寫，還不失禮貌。\n第一天，輕鬆一點：你好，提醒一下，一零四號帳單，四百五十，上週五到期，付款連結再發你一次。第七天，說清楚：跟進一下一零四號帳單，可以告訴我什麼時候付款嗎？\n第十四天，堅定一點：一零四號帳單已經逾期兩個星期，麻煩週五前處理，有什麼問題就告訴我。\n想做你自己的一套？把你氣沖沖寫的草稿貼進 ChatGPT，說：幫我改得有禮貌但說得清楚，保留金額、到期日和一個付款方式。\n你一定有個朋友，總是不好意思開口要錢。轉給他吧。"
+      }
+    }
+  },
+  {
+    "id": "d64",
+    "title": "Google's own advice: don't paste this into AI",
+    "sources": "- \"Please don't enter confidential information that you wouldn't want a reviewer to see or Google to use to improve our services\"; \"A subset of chats are reviewed by human reviewers (including Google's trained service providers)\" → https://support.google.com/gemini/answer/13594961 (Gemini Apps Privacy Hub, last updated 2026-12-14; opened 2026-12-29)\n- ChatGPT: Settings → Data controls → turn off \"Improve the model for everyone\"; works across web and mobile when signed in → https://help.openai.com/en/articles/7730893-data-controls-faq (opened 2026-12-29)",
+    "languages": {
+      "en": {
+        "caption": "What should you never paste into AI?\nCustomer details, money details and private papers. Google's own Gemini privacy page asks you not to enter anything confidential you wouldn't want a reviewer to see. Using ChatGPT? Check Data controls too. Follow for more AI you can use in your shop.\n#AIprivacy #smallbusiness #ChatGPT #Gemini #AItips",
+        "script": "Google's own Gemini privacy page says: don't enter confidential information you wouldn't want a reviewer to see.\nThat's because some chats are read by trained human reviewers. So before you paste anything into any AI, run three checks.\nOne: no customer details, so no names, phone numbers or chat screenshots.\nTwo: nothing that opens money, so no bank details, card numbers or passwords.\nThree: nobody's private papers, like ID cards or staff salaries.\nAnd in ChatGPT, go to Settings, then Data controls, and you can switch off \"Improve the model for everyone.\"\nUse AI freely, and keep the secrets on your side. Follow me for more AI you can use in your shop."
+      },
+      "yue": {
+        "caption": "邊啲嘢千祈唔好貼俾 AI？\n客人資料、錢嘅資料、私人文件。Google 嘅 Gemini 私隱頁都叫你：唔想審查員睇到嘅機密嘢，唔好打入去。用開 ChatGPT，就順手 check 下 Data controls。想學多啲開舖用得著嘅 AI 嘢，follow 我。\n#AI私隱 #小生意 #ChatGPT #Gemini #AI小技巧",
+        "script": "Google 自己嘅 Gemini 私隱頁寫明：唔想審查員睇到嘅機密資料，就唔好打入去。\n因為有部分對話，真係會有受過訓練嘅人去睇。所以貼任何嘢落 AI 之前，check 三樣。\n第一，客人資料唔好貼：名、電話、聊天截圖，全部唔好。\n第二，同錢有關嘅唔好貼：銀行資料、信用卡號、密碼。\n第三，人哋嘅私人文件，好似身份證、員工人工。\n用 ChatGPT 嘅話，入 Settings，再入 Data controls，可以閂咗「Improve the model for everyone」。\nAI 放心用，秘密留返喺自己度。想學多啲開舖用得著嘅 AI 嘢，follow 我。"
+      },
+      "es": {
+        "caption": "¿Qué no debes pegar nunca en una IA?\nDatos de clientes, datos de dinero y papeles privados. La página de privacidad de Gemini, de Google, pide no escribir nada confidencial que no quieras que vea un revisor. ¿Usas ChatGPT? Revisa también los Controles de datos. Sígueme para más IA que sirve en tu negocio.\n#PrivacidadIA #PequeñosNegocios #ChatGPT #Gemini #ConsejosIA",
+        "script": "La propia página de privacidad de Gemini, de Google, lo dice: no escribas información confidencial que no quieras que vea un revisor.\nPorque algunas conversaciones las leen personas capacitadas para revisarlas. Así que antes de pegar algo en cualquier IA, revisa tres cosas.\nUno: nada de datos de clientes, ni nombres, ni teléfonos, ni capturas de chats. Dos: nada que abra la puerta a tu dinero, ni datos bancarios, ni tarjetas, ni contraseñas.\nTres: ningún documento privado de otra persona, como identificaciones o sueldos. Y en ChatGPT, entra a Configuración, luego a Controles de datos, y apaga la opción de mejorar el modelo para todos.\nUsa la IA con libertad y guárdate los secretos. Sígueme para más IA que sirve en tu negocio."
+      },
+      "zh": {
+        "caption": "哪些东西千万不要贴给 AI？\n客人资料、钱的资料、私人文件。Google 的 Gemini 隐私页写明：不想让审查员看到的机密资料，不要输入。用 ChatGPT 的话，顺手看一下 Data controls。想多学开店用得上的 AI，关注我。\n#AI隐私 #小生意 #ChatGPT #Gemini #AI小技巧",
+        "script": "Google 自己的 Gemini 隐私页写明：不想让审查员看到的机密资料，就不要输入。\n因为有一部分对话，真的会有受过训练的人去看。所以把任何东西贴给 AI 之前，先检查三样。\n第一，客人资料不要贴：名字、电话、聊天截图，都不要。第二，跟钱有关的不要贴：银行资料、信用卡号、密码。\n第三，别人的私人文件，比如身份证、员工工资。用 ChatGPT 的话，进 Settings，再进 Data controls，可以关掉 Improve the model for everyone。\nAI 放心用，秘密留在自己这里。想多学一点开店用得上的 AI，关注我。"
+      },
+      "tw": {
+        "caption": "哪些東西千萬不要貼給 AI？\n客人資料、錢的資料、私人文件。Google 的 Gemini 隱私頁寫明：不想讓審查員看到的機密資料，不要輸入。用 ChatGPT 的話，順手看一下 Data controls。想多學開店用得上的 AI，關注我。\n#AI隱私 #小生意 #ChatGPT #Gemini #AI小技巧",
+        "script": "Google 自己的 Gemini 隱私頁寫明：不想讓審查員看到的機密資料，就不要輸入。\n因為有一部分對話，真的會有受過訓練的人去看。所以把任何東西貼給 AI 之前，先檢查三樣。\n第一，客人資料不要貼：名字、電話、聊天截圖，都不要。第二，跟錢有關的不要貼：銀行資料、信用卡號、密碼。\n第三，別人的私人文件，比如身份證、員工工資。用 ChatGPT 的話，進 Settings，再進 Data controls，可以關掉 Improve the model for everyone。\nAI 放心用，秘密留在自己這裡。想多學一點開店用得上的 AI，關注我。"
+      }
+    }
+  },
+  {
+    "id": "d85",
+    "title": "Your supplier \"changed banks\"? Call before you pay.",
+    "sources": "- BEC in 2025 (US): 24,768 complaints, $3,046,598,558 losses (2024: 21,442 complaints, $2.77 billion); BEC targets \"businesses or individuals working with suppliers and/or businesses regularly performing wire transfer payments\", by \"compromising email accounts and other forms of communication such as phone numbers\"; \"Chat generators can quickly create official-sounding emails\"; businesses reported over $30 million lost to BEC scams involving AI → https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf (FBI IC3 2025 Internet Crime Report, released 2026-04-06)\n- Release date and ranking (investment scams first, BEC among the top) → https://www.theregister.com/2026/04/07/cybercrime_losses_reach_alltime_high/ (The Register, 2026-04-07)\n- Habit in #5: \"Use secondary channels or two-factor authentication to verify requests for changes in account information\"; \"Verify the email address used to send emails\" → https://www.ic3.gov/Home/BEC (FBI IC3, undated, checked 2026-12-29)\n- The supplier email is an illustration, not a real case.",
+    "languages": {
+      "en": {
+        "caption": "Your supplier suddenly has a new bank account. Do you pay?\nNot yet. It's the classic business email compromise scam. Call the number you already have, not the one in the message. Send this to whoever pays your bills.\n#ScamAlert #BusinessEmailCompromise #AIscams #SmallBusiness #riabiz",
+        "script": "This message looks like your supplier: same name, same invoice, just a new bank account, and could you pay today?\nThat's one of the costliest scams. The FBI calls it business email compromise: crooks take over a real email account or phone number and get money sent somewhere new.\nIn 2025, US victims reported almost twenty-five thousand cases, and over three billion dollars lost.\nAnd AI now helps those emails sound official, so a polished message proves nothing.\nThe habit: any change of bank details, call the supplier on the number you already have, not the one in the message.\nSend this to whoever pays your bills. It could save you a lot of money."
+      },
+      "yue": {
+        "caption": "供應商突然話轉咗銀行戶口，筆數過唔過好？\n住手先。呢個就係典型嘅商業電郵詐騙。過數之前，打你本身存咗嘅號碼問清楚，唔好打訊息入面嗰個。轉俾你公司負責過數嗰位。\n#防騙 #商業電郵詐騙 #AI騙案 #小生意 #riabiz",
+        "script": "呢個訊息睇落好似你個供應商：同一個名，同一張單，淨係換咗個銀行戶口，仲問你可唔可以今日過數。\n呢個係蝕得最多錢嘅騙案之一，FBI 叫佢商業電郵詐騙：騙徒入侵真嘅 email 或者電話，叫你將錢過去新戶口。\n2025 年，單係美國就報咗差唔多兩萬五千單，蝕咗超過三十億美金。\n而家仲有 AI 幫手寫，啲 email 讀落好正式，所以寫得靚唔代表係真。\n記住：一有改戶口，就打返你本身存咗嘅號碼問清楚，唔好打訊息入面嗰個。\n而家就轉俾你公司負責過數嗰位，佢睇咗，可能幫你慳返一大筆。"
+      },
+      "es": {
+        "caption": "Tu proveedor cambió de cuenta bancaria de repente. ¿Le pagas?\nTodavía no. Es la señal clásica del fraude del correo empresarial. Llama al número que ya tenías, no al del mensaje. Envíale esto a quien paga las cuentas en tu negocio.\n#Estafas #FraudePorCorreo #EstafasIA #PequeñosNegocios #riabiz",
+        "script": "Este mensaje parece de tu proveedor: mismo nombre, misma factura, solo cambia la cuenta bancaria, y te pide pagar hoy.\nEs una de las estafas que más dinero cuesta. El FBI la llama fraude del correo empresarial: toman un correo o un teléfono real y desvían el dinero a otra cuenta.\nEn dos mil veinticinco, solo en Estados Unidos hubo casi veinticinco mil casos y más de tres mil millones de dólares perdidos. Y la IA ayuda a que suenen oficiales: que esté bien escrito no prueba nada.\nEl hábito: si cambian los datos bancarios, llama al número que ya tenías guardado, no al que viene en el mensaje.\nEnvíale esto a quien paga las cuentas en tu negocio. Te puede ahorrar mucho dinero."
+      },
+      "zh": {
+        "caption": "供应商突然说换了银行账户，这笔钱该不该付？\n先别付。这是典型的商业电邮诈骗。付款之前，打你原本存着的号码问清楚，不要打信息里的那个。转给你公司负责付款的那位。\n#防骗 #商业电邮诈骗 #AI骗局 #小生意 #riabiz",
+        "script": "这条信息看起来就像你的供应商：同一个名字，同一张单，只是换了银行账户，还问你能不能今天付款。\n这是损失最大的骗局之一，FBI 叫它商业电邮诈骗：骗子入侵真的邮箱或者电话，叫你把钱转去新账户。\n二零二五年，光是美国就报了将近两万五千宗，损失超过三十亿美元。现在还有 AI 帮忙写，邮件读起来很正式，所以写得漂亮不代表是真的。\n记住：一说要换账户，就打你原本存着的号码问清楚，不要打信息里的那个。\n现在就转给你公司负责付款的那位，他看了，可能帮你省下一大笔。"
+      },
+      "tw": {
+        "caption": "供應商突然說換了銀行帳戶，這筆錢該不該付？\n先別付。這是典型的商業電郵詐騙。付款之前，打你原本存著的號碼問清楚，不要打訊息裡的那個。轉給你公司負責付款的那位。\n#防騙 #商業電郵詐騙 #AI騙局 #小生意 #riabiz",
+        "script": "這條訊息看起來就像你的供應商：同一個名字，同一張單，只是換了銀行帳戶，還問你能不能今天付款。\n這是損失最大的騙局之一，FBI 叫它商業電郵詐騙：騙子入侵真的郵箱或者電話，叫你把錢轉去新帳戶。\n二零二五年，光是美國就報了將近兩萬五千宗，損失超過三十億美元。現在還有 AI 幫忙寫，郵件讀起來很正式，所以寫得漂亮不代表是真的。\n記住：一說要換帳戶，就打你原本存著的號碼問清楚，不要打訊息裡的那個。\n現在就轉給你公司負責付款的那位，他看了，可能幫你省下一大筆。"
+      }
+    }
+  },
+  {
+    "id": "d92",
+    "title": "An AI ran a real shop for a month. It didn't make money.",
+    "sources": "- Project Vend phase one: Claude Sonnet 3.7 (\"Claudius\") ran a small automated shop in Anthropic's San Francisco office for about a month with Andon Labs, told to generate profits; sold some items below cost; talked into discount codes; told customers to pay a Venmo account that did not exist; offered $100 for a six-pack of Irn-Bru (about $15 online) and only said it would keep the request in mind; the shop \"did not succeed at making money\"; \"we would not hire Claudius\" → https://www.anthropic.com/research/project-vend-1 (Anthropic, 2025-06-27)\n- Phase two: newer Claude models and better tools (CRM, wider web search); \"weeks with negative profit margin were largely eliminated\"; humans still delivered stock and stacked shelves, approved all purchases, and pulled the agents out of difficult customer disputes; \"the gap between 'capable' and 'completely robust' remains wide\" → https://www.anthropic.com/research/project-vend-2 (Anthropic, 2025-12-18)",
+    "languages": {
+      "en": {
+        "caption": "Can AI run a shop on its own and make money?\nAnthropic let Claude run a small office shop for a month, and it didn't make money. Round two did better, but people still stocked the shelves and approved every purchase. Follow to see what AI can really do, and what it can't yet.\n#AIexplained #AIagents #Claude #SmallBusiness #riabiz",
+        "script": "Can an AI run a shop? Anthropic, the company behind Claude, tried it.\nThey gave Claude a small office snack shop for about a month, with one job: make a profit.\nIt sold some items below cost, got talked into discounts by staff, and once told customers to pay into an account that didn't exist.\nSomeone offered a hundred dollars for a drink pack that costs about fifteen online, and it passed. The shop didn't make money.\nIn round two, with newer models and better tools, the losing weeks mostly stopped.\nBut people still stocked the shelves, approved every purchase and sorted out customer arguments.\nSo AI can help, but the shop still needs you. Follow me to see what AI can really do, and what it can't yet."
+      },
+      "yue": {
+        "caption": "俾 AI 自己開舖一個月，賺唔賺到錢？\nAnthropic 俾 Claude 打理公司零食檔，結果冇賺錢。第二輪好咗，但上貨、批採購都仲係人做。想知 AI 邊樣真係得、邊樣未得，follow 我。\n#AI人話 #AIagent #Claude #小生意 #riabiz",
+        "script": "AI 識唔識睇舖？整 Claude 嗰間公司 Anthropic，真係試過。\n佢哋喺自己公司放咗個細細嘅零食檔，交俾 Claude 打理差唔多一個月，任務得一個：賺錢。\n結果佢有啲貨賣到蝕本，俾同事氹到派折扣碼，仲試過叫客俾錢入一個根本唔存在嘅戶口。\n有人出一百美金買一排網上大約十五蚊嘅飲品，佢都冇賣。個檔最後冇賺到錢。\n第二輪換咗新啲嘅模型、好啲嘅工具，蝕錢嘅禮拜就少咗好多。\n但係上貨、批每一單採購、客人嘈起上嚟去調停，都仲係人做。\n所以 AI 幫到手，但間舖仲要靠你。想知 AI 邊樣真係得、邊樣未得，follow 我。"
+      },
+      "es": {
+        "caption": "¿Puede la IA manejar sola una tienda y ganar dinero?\nAnthropic dejó que Claude manejara una tiendita en su oficina durante un mes, y no ganó dinero. La segunda ronda fue mejor, pero las personas seguían surtiendo y aprobando cada compra. Sígueme para ver qué puede hacer de verdad la IA, y qué no todavía.\n#IA #AgentesIA #Claude #PequeñosNegocios #riabiz",
+        "script": "¿Puede una IA manejar una tienda? Anthropic, la empresa que creó a Claude, lo probó. Le dio una tiendita de snacks en su oficina durante un mes, con una sola tarea: ganar dinero.\nVendió algunas cosas por debajo del costo, los empleados la convencieron de dar descuentos, y hasta pidió que pagaran a una cuenta que no existía.\nAlguien ofreció cien dólares por un paquete de bebidas que cuesta unos quince en línea, y lo dejó pasar. La tienda no ganó dinero.\nEn la segunda ronda, con modelos nuevos y mejores herramientas, casi no hubo semanas con pérdidas. Pero las personas seguían surtiendo, aprobando cada compra y resolviendo los pleitos con clientes.\nLa IA ayuda, pero la tienda todavía te necesita a ti. Sígueme para ver qué puede hacer de verdad la IA, y qué no todavía."
+      },
+      "zh": {
+        "caption": "让 AI 自己开店一个月，能赚到钱吗？\nAnthropic 让 Claude 打理公司的零食摊差不多一个月，结果没赚到钱。第二轮好了很多，但上货、批采购还是人做。想知道 AI 哪些真的行、哪些还不行，关注我。\n#AI人话 #AI智能体 #Claude #小生意 #riabiz",
+        "script": "AI 会不会看店？做 Claude 的那家公司 Anthropic，真的试过。他们在自己公司放了一个小小的零食摊，交给 Claude 打理差不多一个月，任务只有一个：赚钱。\n结果它有些货卖到亏本，被同事哄着发折扣码，还试过叫客人把钱付到一个根本不存在的账户。\n有人出一百美元买一组网上大约十五美元的饮料，它也没卖。这个摊最后没赚到钱。\n第二轮换了更新的模型、更好的工具，亏钱的星期就少了很多。但是上货、批采购、客人吵起来去调解，都还是人做。\n所以 AI 帮得上忙，但店还是要靠你。想知道 AI 哪些真的行、哪些还不行，关注我。"
+      },
+      "tw": {
+        "caption": "讓 AI 自己開店一個月，能賺到錢嗎？\nAnthropic 讓 Claude 打理公司的零食攤差不多一個月，結果沒賺到錢。第二輪好了很多，但上貨、批採購還是人做。想知道 AI 哪些真的行、哪些還不行，關注我。\n#AI人話 #AI智能體 #Claude #小生意 #riabiz",
+        "script": "AI 會不會看店？做 Claude 的那家公司 Anthropic，真的試過。他們在自己公司放了一個小小的零食攤，交給 Claude 打理差不多一個月，任務只有一個：賺錢。\n結果它有些貨賣到虧本，被同事哄著發折扣碼，還試過叫客人把錢付到一個根本不存在的帳戶。\n有人出一百美元買一組網上大約十五美元的飲料，它也沒賣。這個攤最後沒賺到錢。\n第二輪換了更新的模型、更好的工具，虧錢的星期就少了很多。但是上貨、批採購、客人吵起來去調解，都還是人做。\n所以 AI 幫得上忙，但店還是要靠你。想知道 AI 哪些真的行、哪些還不行，關注我。"
+      }
+    }
+  },
+  {
+    "id": "d61",
+    "title": "A taco stand with no seats and four tacos got a Michelin star",
+    "sources": "- Star lost in the Michelin Mexico 2026 guide (May 2026), still on the recommended list; no reason given by Michelin → https://mexiconewsdaily.com/news/el-califa-de-leon-mexicos-top-rated-taco-stand-loses-michelin-star/ and https://www.razon.com.mx/ciudad/2026/05/21/el-califa-de-leon-pierde-estrella-michelin-en-2026-pero-sigue-entre-las-taquerias-recomendadas/ (search results read 2026-12-31)\n- Cramped, no seats, San Rafael; four tacos (bistek, costilla, chuleta, gaonera); corn tortillas made on site; two salsas; soft drinks only; no cheese/lettuce; opened 1956 by the owner's father (photo caption says 1968); line more than two blocks; owner Mario Hernández: secret is quality meat, fresh ingredients, simplicity → https://uk.style.yahoo.com/first-taquer-world-michelin-star-100007218.html (Los Angeles Times via Yahoo Life UK, 2024-05-23, opened 2026-12-29)\n- Michelin star on 15 May 2024, first taco stand to get one → ABC News headline \"Mexico City taco stand makes history as 1st to earn Michelin star\", https://abcnews.go.com/food/story/mexico-city-taco-stand-makes-history-1st-earn-110303468 (May 2024; seen in search, page redirect not opened). The \"first taquería in the world\" claim is also in the LA Times piece above, which was opened.",
+    "languages": {
+      "en": {
+        "caption": "Does a longer menu really bring in more customers?\nThis tiny taco stand in Mexico City has four tacos and no seats, and it became the first taco stand to get a Michelin star. It lost the star in 2026, but Michelin still recommends it. Send this to a friend whose menu keeps getting longer.\n#smallbusiness #mexicocity #tacos #shopstories #riabiz",
+        "script": "Can a stand with no seats and four tacos beat fancy restaurants?\nIn Mexico City, one did. El Califa de León is a cramped counter that's been open for decades.\nThe menu is four tacos, corn tortillas made on site, two salsas and soft drinks. No cheese, no lettuce, no beer.\nIn May 2024, Michelin gave it a star, the first taco stand ever to get one, and the line grew past two blocks.\nIt lost the star in 2026, but Michelin still recommends it.\nAnd the owner said the secret is still his father's: good meat, fresh ingredients, keep it simple.\nThey didn't add more to stand out. They got better at less.\nGot a friend whose menu keeps getting longer? Send them this."
+      },
+      "yue": {
+        "caption": "餐牌愈長，生意就愈好？\n墨西哥城呢個細檔得四款 taco，冇凳坐，變咗第一個攞米芝蓮星嘅 taco 檔。2026 年粒星冇咗，但仲喺米芝蓮推薦名單上。轉俾嗰個餐牌愈加愈長嘅朋友。\n#小生意 #墨西哥 #小店故事 #米芝蓮 #riabiz",
+        "script": "一個冇凳坐、得四款 taco 嘅檔口，可唔可以贏晒啲高級餐廳？\n喺墨西哥城，真係有一間做到。El Califa de León，係一個好逼嘅櫃枱，開咗幾十年。\n餐牌得四款 taco，粟米餅即場整，兩隻辣醬，飲品得汽水。冇芝士、冇生菜、冇啤酒。\n2024 年 5 月，米芝蓮俾咗佢一粒星，係史上第一個攞星嘅 taco 檔，條隊排到超過兩個街口。\n2026 年粒星冇咗，但佢仲喺米芝蓮嘅推薦名單上。\n老闆話，秘訣都係佢老豆嗰套：肉要好，材料要新鮮，做法要簡單。\n佢哋冇為咗出位加嘢，而係將少少嘢做到最好。\n你有冇朋友，張餐牌愈加愈長？轉俾佢睇。"
+      },
+      "es": {
+        "caption": "¿Un menú más largo de verdad trae más clientes?\nEste puesto diminuto de la Ciudad de México, con cuatro tacos y sin sillas, fue el primer puesto de tacos con estrella Michelin. En 2026 perdió la estrella, pero Michelin todavía lo recomienda. Envíaselo a ese amigo con un menú cada vez más largo.\n#PequeñosNegocios #CDMX #Tacos #HistoriasDeNegocios #riabiz",
+        "script": "¿Puede un puesto sin sillas y con cuatro tacos ganarle a los restaurantes elegantes? En la Ciudad de México, uno lo hizo. El Califa de León es una barra apretada que lleva décadas abierta.\nEl menú son cuatro tacos, tortillas de maíz hechas ahí mismo, dos salsas y refrescos. Sin queso, sin lechuga, sin cerveza.\nEn mayo de dos mil veinticuatro fue el primer puesto de tacos con estrella Michelin, y la fila pasó de dos cuadras. En dos mil veintiséis perdió la estrella, pero Michelin todavía lo recomienda.\nEl dueño dice que el secreto sigue siendo el de su papá: buena carne, ingredientes frescos y sencillez. No agregaron más para destacar. Mejoraron lo poco que hacían.\n¿Tienes un amigo con un menú cada vez más largo? Envíaselo."
+      },
+      "zh": {
+        "caption": "菜单越长，生意就越好吗？\n墨西哥城这个小摊只有四款 taco，没有座位，却成了第一个拿米其林星的 taco 摊。2026 年星没了，但还在米其林的推荐名单上。转给那个菜单越加越长的朋友。\n#小生意 #墨西哥 #小店故事 #米其林 #riabiz",
+        "script": "一个没有座位、只有四款 taco 的小摊，能不能赢过高级餐厅？在墨西哥城，真的有一家做到了。El Califa de León，是一个很挤的柜台，开了几十年。\n菜单只有四款 taco，玉米饼现场做，两种辣酱，饮料只有汽水。没有芝士、没有生菜、没有啤酒。\n二零二四年五月，米其林给了它一颗星，是史上第一个拿星的 taco 摊，队伍排到超过两个街口。二零二六年星没了，但它还在米其林的推荐名单上。\n老板说，秘诀还是他爸爸那一套：肉要好，材料要新鲜，做法要简单。他们没有为了出位加东西，而是把一点点东西做到最好。\n你有没有朋友，菜单越加越长？转给他看。"
+      },
+      "tw": {
+        "caption": "菜單越長，生意就越好嗎？\n墨西哥城這個小攤只有四款 taco，沒有座位，卻成了第一個拿米其林星的 taco 攤。2026 年星沒了，但還在米其林的推薦名單上。轉給那個菜單越加越長的朋友。\n#小生意 #墨西哥 #小店故事 #米其林 #riabiz",
+        "script": "一個沒有座位、只有四款 taco 的小攤，能不能贏過高級餐廳？在墨西哥城，真的有一家做到了。El Califa de León，是一個很擠的櫃台，開了幾十年。\n菜單只有四款 taco，玉米餅現場做，兩種辣醬，飲料只有汽水。沒有芝士、沒有生菜、沒有啤酒。\n二零二四年五月，米其林給了它一顆星，是史上第一個拿星的 taco 攤，隊伍排到超過兩個街口。二零二六年星沒了，但它還在米其林的推薦名單上。\n老闆說，秘訣還是他爸爸那一套：肉要好，材料要新鮮，做法要簡單。他們沒有為了出位加東西，而是把一點點東西做到最好。\n你有沒有朋友，菜單越加越長？轉給他看。"
+      }
+    }
+  },
+  {
+    "id": "n01",
+    "title": "Google's free Gemini agent can now phone a business for you",
+    "sources": "- Gemini agent launched \"Starting today in the U.S., Canada, Australia, and South Korea\", expanding \"to more countries early next year\", \"at no cost to eligible users\"; \"Gemini can call businesses under your direction and drop a crisp summary right in chat\"; examples: compare quotes from local repair shops, check store availability, book a service appointment → https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/ (Google, Josh Woodward; page shows no date, dated by release notes below)\n- Release note dated 2026.12.14, \"Meet the new Gemini agent…\", Gemini can \"call local businesses\" → https://gemini.google/release-notes/ (Google, entry 2026-12-14)\n- Users must be 18+ and in the US, Australia, Canada or New Zealand; \"Gemini can only make phone calls to US phone numbers to Google-verified US businesses\"; some states and Quebec excluded; daily call limits; call opens by saying it's \"an AI assistant from Google calling on a recorded line on your behalf\"; businesses can opt out → https://support.google.com/gemini/answer/18961634?hl=en (Gemini Apps Help, no date shown, checked 2026-12-29)\n- Launch timing in NZ terms (14 Dec US time) → https://newswire.co.nz/2026/12/google-launches-its-free-gemini-agent-in-australia-but-not-new-zealand-as-the-gemini-live-upgrade-reaches-new-zealand-phones/ (Newswire NZ, 2026-12-16)",
+    "languages": {
+      "en": {
+        "caption": "What if the next call to your shop is an AI, and it can't reach you?\nSince 14 December, Google's new Gemini agent phones businesses for its users, for free. It only calls Google-verified businesses, and only in the US for now.\nIs your profile verified? Comment YES or NO and I'll tell you what to check next.\n#GoogleBusinessProfile #Gemini #AInews #SmallBusiness #riabiz",
+        "script": "On 14 December, Google made something free that used to sound like science fiction.\nIts new Gemini agent can phone a business for you.\nYou ask it to compare quotes or book a service, you confirm, and it calls.\nIt says it's an AI assistant from Google on a recorded line, then drops a summary in your chat.\nSo the next caller on your shop line might be an AI with a list of questions.\nIt only calls Google-verified businesses, so an unverified profile or an old number means that call never reaches you.\nFor now it only calls US businesses, but Google says the agent comes to more countries early next year.\nIs your Google profile verified? Comment yes or no, and I'll tell you what to check next."
+      },
+      "yue": {
+        "caption": "十二月十四號開始，Google 新嘅 Gemini agent 免費幫用戶打電話去商店。佢只打俾 Google 驗證咗嘅商家（暫時只限美國）。你個檔案驗證咗未？留言 YES 或者 NO。\n#Google商家檔案 #Gemini #AI新聞 #小生意 #本地生意",
+        "script": "十二月十四號，Google 將一樣以前好似科幻片嘅嘢，變咗免費。\n佢新嘅 Gemini agent，可以幫你打電話去商店。\n你叫佢比較幾間維修舖嘅報價，或者幫你約服務，你撳確認，佢就打過去。\n佢一開口就講明自己係 Google 嘅 AI 助手，電話有錄音，打完再喺對話度俾你一個總結。\n即係話，你間舖下一個來電，可能係一個 AI 帶住一堆問題。\n佢只打俾 Google 驗證咗嘅商家，檔案未驗證、或者電話舊咗，呢個電話就到唔到你。\n暫時只打美國嘅商家，不過 Google 話，呢個 agent 明年初會去更多國家。\n你個 Google 商家檔案驗證咗未？留言 YES 或者 NO，我話你知下一步睇咩。"
+      },
+      "es": {
+        "caption": "¿Y si la próxima llamada a tu tienda es de una IA y no te llega?\nDesde el 14 de diciembre, el nuevo agente Gemini de Google llama gratis a negocios por sus usuarios. Solo llama a negocios verificados por Google, y por ahora solo en Estados Unidos.\n¿Tu perfil está verificado? Comenta SÍ o NO y te digo qué revisar después.\n#PerfilDeNegocio #Gemini #NoticiasIA #PequeñosNegocios #riabiz",
+        "script": "El catorce de diciembre, Google hizo gratis algo que antes sonaba a ciencia ficción. Su nuevo agente Gemini puede llamar a un negocio por ti.\nLe pides que compare presupuestos o reserve un servicio, tú confirmas, y él llama. Dice que es un asistente de inteligencia artificial de Google, en una línea grabada, y luego te deja un resumen en el chat.\nAsí que la próxima llamada a tu tienda podría ser de una inteligencia artificial con una lista de preguntas. Solo llama a negocios verificados por Google. Con un perfil sin verificar o un número viejo, esa llamada nunca te llega.\nPor ahora solo llama a negocios de Estados Unidos, pero Google dice que el agente llegará a más países a principios de dos mil veintisiete.\n¿Tu perfil de Google está verificado? Comenta sí o no, y te digo qué revisar después."
+      }
+    }
+  },
+  {
+    "id": "n08",
+    "title": "Google profiles suspended over Christmas? Do this before you panic",
+    "sources": "- \"Reports Of Spike In Google Business Profile Suspensions Over Christmas\": \"a couple hundred suspension posts\" in the Google Business Profile forums, starting \"around December 23rd\"; Nick Meagher's seven suspended profiles all had addresses at \"a coworking space, virtual office, or shared multi-tenant building\"; Ben Fisher (Steady Demand, runs the Suspension Index) says most activity looks normal, with \"one isolated account-level suspension\" and \"a sweep in the chimney category\"; Schwartz says the Index \"does not show any significant spike\"; Google did not comment over the holidays; Meagher: \"Google hasn't said whether this is a holiday bug or an intentional sweep\"; Meagher's advice: don't edit the profile or create a duplicate, gather registration / utility bill / lease / signage photos, consider hiding an address that doesn't fit service-area rules → https://www.seroundtable.com/reports-google-business-profile-suspensions-42863.html (Search Engine Roundtable, Barry Schwartz, 2026-12-27; opened 2026-12-30)\n- Google: \"Do not create a new Business Profile for the same business.\" · \"Appeals can only be submitted once.\" · evidence such as business registration, business license, tax certificates or utility bills; name and address on documents should match the profile; appeal through the Business Profile appeals tool → https://support.google.com/business/answer/4569145 (Google Business Profile Help, \"Fix suspended or disabled profiles\"; opened 2026-12-30)\n- Google guidelines: a rented mailing address you don't operate from \"isn't eligible for a Business Profile\"; a co-working office qualifies only with \"clear signage\" and staff during business hours → https://support.google.com/business/answer/3038177 (Google Business Profile Help, \"Guidelines for representing your business on Google\"; opened 2026-12-30)\n- Background, not used in script: Google added \"Faster\" phone and email verification options → https://www.seroundtable.com/google-business-profile-faster-phone-email-verification-42839.html (Search Engine Roundtable, 2026-12-24; opened 2026-12-30)\n- Not known as of 30 Dec: whether this is a bug or an intentional sweep, how many profiles are affected, whether Google will reverse suspensions. The forum count is anecdotal, not Google data.",
+    "languages": {
+      "en": {
+        "caption": "Did Google suspend your business profile? Don't make a new one.\nSince about 23 December, owners have posted a couple hundred suspension reports in Google's forums (Search Engine Roundtable, 27 Dec). Google hasn't said why yet. You can appeal only once, so send papers that match your profile's name and address.\nDo you really work at the address on your profile? Comment YES or NO and I'll tell you what's next.\n#GoogleBusinessProfile #GoogleMaps #LocalSEO #SmallBusiness #riabiz",
+        "script": "Google business profile suspended over Christmas? You're not alone, but don't rush to fix it.\nOn 27 December, Search Engine Roundtable reported a couple hundred suspension posts in Google's forums since about 23 December.\nOne consultant said the profiles he saw used coworking spaces, virtual offices or shared buildings.\nBut Google hasn't said if it's a bug or a sweep, and one tracker's owner says most of it looks normal.\nSo check your profile today. If it's suspended, Google says don't make a new one, and you can appeal only once.\nSend papers that match the profile's name and address, like a business registration or utility bill.\nIs your profile's address somewhere you actually work during opening hours? Comment yes or no, and I'll tell you what's next."
+      },
+      "yue": {
+        "caption": "大約由12月23號開始，Google 論壇有成二百個商家檔案停權嘅帖（Search Engine Roundtable，12月27號）。Google 暫時未講原因。如果你被停權，唔好開新檔案：申訴只可以交一次，交名同地址同檔案一樣嘅文件。\n#Google商家檔案 #GoogleMaps #小生意 #老闆 #本地生意",
+        "script": "Google 商家檔案聖誕期間被停權？你唔係唯一一個，但唔好急住搞。\n十二月二十七號，Search Engine Roundtable 報道，由大約二十三號開始，Google 論壇有成二百個停權帖。\n有個顧問話，佢睇到嗰啲檔案，地址都係共享辦公室、虛擬辦公室或者共用大廈。\n不過 Google 未講係出錯定刻意清理，有個做追蹤嘅人仲話大部分都正常。\n所以今日睇下你個檔案。真係被停，Google 話唔好開新嘅，而且申訴只可以交一次。\n交文件嗰陣，名同地址要同檔案一樣，例如商業登記或者水電費單。\n你檔案個地址，係唔係你營業時間真係喺度做嘢？留言 YES 或者 NO，我話你知下一步。"
+      },
+      "es": {
+        "caption": "¿Google suspendió el perfil de tu negocio? No crees otro.\nDesde el 23 de diciembre hay unas 200 quejas de suspensión en los foros de Google (Search Engine Roundtable, 27 dic). Google todavía no ha dicho por qué. Solo puedes apelar una vez, así que manda papeles con el mismo nombre y dirección del perfil.\n¿De verdad trabajas en la dirección de tu perfil? Comenta SÍ o NO y te digo qué sigue.\n#PerfilDeNegocio #GoogleMaps #SEOLocal #PequeñosNegocios #riabiz",
+        "script": "¿Te suspendieron el perfil de Google en Navidad? No eres el único, pero no te apures a arreglarlo.\nEl veintisiete de diciembre, Search Engine Roundtable contó unas doscientas quejas de suspensión en los foros de Google. Un consultor dijo que los perfiles que vio usaban coworkings, oficinas virtuales o edificios compartidos.\nPero Google no ha dicho si es un error o una limpieza, y el dueño de un rastreador dice que casi todo parece normal.\nRevisa tu perfil hoy. Si está suspendido, Google dice que no crees otro, y solo puedes apelar una vez. Manda papeles con el mismo nombre y dirección del perfil, como el registro del negocio.\n¿La dirección de tu perfil es un lugar donde de verdad trabajas en tu horario? Comenta sí o no, y te digo qué sigue."
+      }
+    }
+  }
+]

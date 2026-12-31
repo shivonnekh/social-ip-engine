@@ -115,3 +115,24 @@ CREATE TABLE IF NOT EXISTS open_conversations (
     account_id  TEXT NOT NULL,
     opened_at   TEXT NOT NULL
 );
+
+-- Answers to public comments waiting for the owner (channels/comment_drafts.py).
+CREATE TABLE IF NOT EXISTS comment_drafts (
+    comment_id    TEXT PRIMARY KEY,
+    platform      TEXT NOT NULL,
+    account_id    TEXT NOT NULL,
+    media_id      TEXT NOT NULL,
+    person_key    TEXT NOT NULL,
+    username      TEXT NOT NULL,
+    content_id    TEXT NOT NULL,
+    comment_text  TEXT NOT NULL,
+    draft_text    TEXT NOT NULL,
+    reason        TEXT NOT NULL,
+    status        TEXT NOT NULL,
+    sent_text     TEXT NOT NULL DEFAULT '',
+    created_at    TEXT NOT NULL,
+    updated_at    TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_comment_drafts_status
+    ON comment_drafts(status, created_at);
