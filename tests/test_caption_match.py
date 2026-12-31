@@ -7,7 +7,7 @@ import logging
 import httpx
 import pytest
 
-from src.channels import comment_rules, content_ctas, meta_client, meta_webhook
+from src.channels import comment_drafts, comment_rules, content_ctas, meta_client, meta_webhook
 from src.ips import registry
 from tests.test_content_ctas import (
     EN_IG, EN_PAGE, ES_IG, HK_IG, JACKIE_IG, _comment, _dm, world,  # noqa: F401
@@ -59,6 +59,7 @@ def captions(world, monkeypatch):  # noqa: F811
     lookup.calls = []
     monkeypatch.setattr(meta_client, "get_post_caption", lookup)
     monkeypatch.setattr(meta_webhook, "_CAPTION_RETRY_PAUSES_S", (0, 0))
+    monkeypatch.setattr(comment_drafts, "notes_for", lambda _account: ())  # keyword replies only
     return lookup
 
 

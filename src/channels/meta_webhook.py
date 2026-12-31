@@ -32,6 +32,7 @@ from typing import Any, Callable, Final
 
 from src.channels import (
     bot_guard,
+    comment_drafts,
     comment_rules,
     content_ctas,
     meta_client,
@@ -825,12 +826,25 @@ async def handle_comment(comment: IncomingComment, pipeline: JessicaPipeline) ->
         return
 
     rule, lookup_failed = await _match_comment(comment)
-    if rule is None and lookup_failed:
+    drafts = rule is None and bool(comment_drafts.notes_for(comment.recipient_id))
+    if rule is None and lookup_failed and not drafts:
         # It may belong to a caption rule, so it is not treated as unmatched or as handled.
         await _release_webhook_event(comment.comment_id, "comment", pipeline)
         await _release_webhook_event(intent_key, "comment_intent", pipeline)
         return
     if rule is None:
+        if drafts:
+            # The claims are kept even when the caption could not be read: the owner answers it,
+            # so a redelivery must not answer it a second time.
+            try:
+                can_look = comment.media_id and not lookup_failed
+                caption = await _caption_with_retries(comment) if can_look else None
+                await comment_drafts.draft_comment(comment, pipeline._crm, caption)
+            except Exception:
+                logger.exception("[meta] comment %s: draft failed, released", comment.comment_id)
+                await _release_webhook_event(comment.comment_id, "comment", pipeline)
+                await _release_webhook_event(intent_key, "comment_intent", pipeline)
+            return
         logger.info("[meta] comment %s: no rule match — skipping", comment.comment_id)
         await unmatched_comment.handle_unmatched_comment(comment, pipeline)
         return

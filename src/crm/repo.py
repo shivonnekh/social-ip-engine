@@ -28,6 +28,10 @@ from src.crm.models import (
 )
 
 SCHEMA_PATH = Path(__file__).parent / "schema.sql"
+_COMMENT_DRAFT_FIELDS = (
+    "comment_id", "platform", "account_id", "media_id", "person_key", "username",
+    "content_id", "comment_text", "draft_text", "reason", "status",
+)
 
 
 class CRMRepo:
@@ -567,6 +571,63 @@ class CRMRepo:
         await self._db.execute(
             "DELETE FROM open_conversations WHERE phone = ? AND opened_at = ?",
             (phone, opened_at.isoformat()),
+        )
+        await self._db.commit()
+
+    # ---------------------------------------------------------------
+    # Comment drafts (channels/comment_drafts.py)
+    # ---------------------------------------------------------------
+
+    async def save_comment_draft(self, draft: dict[str, str]) -> None:
+        now = datetime.now(_HKT).isoformat()
+        await self._db.execute(
+            "INSERT INTO comment_drafts "
+            "(comment_id, platform, account_id, media_id, person_key, "
+            "username, content_id, comment_text, draft_text, reason, status, "
+            "created_at, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT (comment_id) DO NOTHING",
+            (*(draft[f] for f in _COMMENT_DRAFT_FIELDS), now, now),
+        )
+        await self._db.commit()
+
+    async def count_comment_drafts_today(self, person_key: str) -> int:
+        cur = await self._db.execute(
+            "SELECT COUNT(*) AS cnt FROM comment_drafts WHERE person_key = ? AND created_at >= ?",
+            (person_key, datetime.now(_HKT).date().isoformat()),
+        )
+        row = await cur.fetchone()
+        return int(row["cnt"]) if row else 0
+
+    async def list_comment_drafts(self, status: str, limit: int = 500) -> list[dict[str, str]]:
+        cur = await self._db.execute(
+            "SELECT * FROM comment_drafts WHERE status = ? ORDER BY created_at LIMIT ?",
+            (status, limit),
+        )
+        return [dict(r) for r in await cur.fetchall()]
+
+    async def claim_comment_draft(self, comment_id: str) -> dict[str, str] | None:
+        """Take a waiting draft for sending. None when someone already took it."""
+        cur = await self._db.execute(
+            "UPDATE comment_drafts SET status = 'sending', updated_at = ? "
+            "WHERE comment_id = ? AND status = 'pending'",
+            (datetime.now(_HKT).isoformat(), comment_id),
+        )
+        await self._db.commit()
+        if cur.rowcount != 1:
+            return None
+        cur = await self._db.execute(
+            "SELECT * FROM comment_drafts WHERE comment_id = ?", (comment_id,))
+        row = await cur.fetchone()
+        return dict(row) if row else None
+
+    async def finish_comment_draft(
+        self, comment_id: str, *, status: str, sent_text: str = "",
+    ) -> None:
+        await self._db.execute(
+            "UPDATE comment_drafts SET status = ?, sent_text = ?, updated_at = ? "
+            "WHERE comment_id = ?",
+            (status, sent_text, datetime.now(_HKT).isoformat(), comment_id),
         )
         await self._db.commit()
 

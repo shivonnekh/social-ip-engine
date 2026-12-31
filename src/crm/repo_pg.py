@@ -30,6 +30,10 @@ from src.crm.models import (
 logger = logging.getLogger("crm.repo_pg")
 
 SCHEMA_PATH = Path(__file__).parent / "schema_pg.sql"
+_COMMENT_DRAFT_FIELDS = (
+    "comment_id", "platform", "account_id", "media_id", "person_key", "username",
+    "content_id", "comment_text", "draft_text", "reason", "status",
+)
 
 
 class CRMRepoPG:
@@ -465,6 +469,58 @@ class CRMRepoPG:
             await conn.execute(
                 "DELETE FROM open_conversations WHERE phone = $1 AND opened_at = $2",
                 phone, opened_at.isoformat(),
+            )
+
+    # ---------------------------------------------------------------
+    # Comment drafts (channels/comment_drafts.py)
+    # ---------------------------------------------------------------
+
+    async def save_comment_draft(self, draft: dict[str, str]) -> None:
+        now = datetime.now(_HKT).isoformat()
+        async with self._pool.acquire() as conn:
+            await conn.execute(
+                "INSERT INTO comment_drafts "
+                "(comment_id, platform, account_id, media_id, person_key, "
+                "username, content_id, comment_text, draft_text, reason, status, "
+                "created_at, updated_at) "
+                "VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) "
+                "ON CONFLICT (comment_id) DO NOTHING",
+                *(draft[f] for f in _COMMENT_DRAFT_FIELDS), now, now,
+            )
+
+    async def count_comment_drafts_today(self, person_key: str) -> int:
+        async with self._pool.acquire() as conn:
+            return int(await conn.fetchval(
+                "SELECT COUNT(*) FROM comment_drafts WHERE person_key = $1 AND created_at >= $2",
+                person_key, datetime.now(_HKT).date().isoformat(),
+            ) or 0)
+
+    async def list_comment_drafts(self, status: str, limit: int = 500) -> list[dict[str, str]]:
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT * FROM comment_drafts WHERE status = $1 ORDER BY created_at LIMIT $2",
+                status, limit,
+            )
+        return [dict(r) for r in rows]
+
+    async def claim_comment_draft(self, comment_id: str) -> dict[str, str] | None:
+        """Take a waiting draft for sending. None when someone already took it."""
+        async with self._pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "UPDATE comment_drafts SET status = 'sending', updated_at = $2 "
+                "WHERE comment_id = $1 AND status = 'pending' RETURNING *",
+                comment_id, datetime.now(_HKT).isoformat(),
+            )
+        return dict(row) if row else None
+
+    async def finish_comment_draft(
+        self, comment_id: str, *, status: str, sent_text: str = "",
+    ) -> None:
+        async with self._pool.acquire() as conn:
+            await conn.execute(
+                "UPDATE comment_drafts SET status = $2, sent_text = $3, updated_at = $4 "
+                "WHERE comment_id = $1",
+                comment_id, status, sent_text, datetime.now(_HKT).isoformat(),
             )
 
     async def get_messages_since(
