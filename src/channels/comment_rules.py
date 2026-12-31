@@ -120,6 +120,7 @@ class CommentReply:
     content_id: str = ""              # set when the rule belongs to one piece of content
     posts: tuple[str, ...] = ()       # only comments under these posts
     caption_match: str = ""           # or a caption containing this (both empty = anywhere)
+    whole_comment: bool = False       # the keyword must be all the comment says
     follow_up: str = ""               # what the AI should know in the chat afterwards
 
     @property
@@ -209,7 +210,7 @@ def _content_rules() -> tuple[CommentReply, ...]:
             keyword=keyword, dm_text=r.dm_text, image_urls=r.image_urls, public_ack=r.public_ack,
             use_agent=r.use_ai, accounts=r.accounts, language=r.language,
             content_id=r.content_id, posts=r.posts, follow_up=r.follow_up,
-            caption_match=r.caption_match,
+            caption_match=r.caption_match, whole_comment=r.whole_comment,
         )
         for r in content_ctas.load() for keyword in r.keywords
     ]
@@ -226,12 +227,19 @@ def _keyword_in(rule: CommentReply, haystack: str) -> bool:
     if not rule.content_id:
         return rule.keyword in haystack
     keyword, haystack = fold(rule.keyword), fold(haystack)
+    if rule.whole_comment:
+        return _letters(keyword) == _letters(haystack)
     pattern = f"(?<!{_LATIN}){re.escape(keyword)}(?!{_LATIN})"
     if not re.match(_LATIN, keyword[0]):
         pattern = pattern.removeprefix(f"(?<!{_LATIN})")
     if not re.match(_LATIN, keyword[-1]):
         pattern = pattern.removesuffix(f"(?!{_LATIN})")
     return re.search(pattern, haystack) is not None
+
+
+def _letters(text: str) -> str:
+    """Only letters and digits: "YES!! 🎉" and "yes" are the same answer."""
+    return "".join(c for c in unicodedata.normalize("NFKC", text) if c.isalnum())
 
 
 def fold(text: str) -> str:
@@ -244,7 +252,7 @@ def _content_typo(rule: CommentReply, haystack: str) -> bool:
     """One typo in one word. The general typo score also accepts a keyword inside a longer
     word ("start" in "restarted"), which a content keyword must not."""
     keyword = fold(rule.keyword)
-    if len(keyword) < _CONTENT_TYPO_MIN_LEN:
+    if rule.whole_comment or len(keyword) < _CONTENT_TYPO_MIN_LEN:
         return False
     words = re.findall(rf"{_LATIN}+", fold(haystack))
     return any(OSA.distance(keyword, word) <= 1 for word in words)

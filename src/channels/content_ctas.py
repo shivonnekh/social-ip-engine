@@ -13,6 +13,9 @@ served only on that IP's accounts in that language::
           "caption_match": "spring menu",      optional: only comments under a post whose caption
                                                contains this (case and spacing do not matter).
                                                With "posts" too, either one is enough
+          "whole_comment": true,               optional: the keyword must be the whole comment,
+                                               apart from punctuation, spaces and emoji. For
+                                               answers such as YES and NO
           "mode": "fixed",                     "fixed" sends dm_text, "ai": the account's AI answers
           "dm_text": "Here is the guide...",   required for "fixed", at most 1000 bytes
                                                (about 330 Chinese characters)
@@ -48,7 +51,7 @@ MAX_TEXT_BYTES = 1000  # Instagram rejects a longer message
 _STATE_KEY = "content_cta"
 _ENTRY_KEYS = frozenset({"id", "replies"})
 _REPLY_KEYS = frozenset(
-    {"keywords", "posts", "caption_match", "mode", "dm_text", "image_urls", "public_ack",
+    {"keywords", "posts", "caption_match", "whole_comment", "mode", "dm_text", "image_urls", "public_ack",
      "follow_up"})
 
 
@@ -65,6 +68,7 @@ class ContentReply:
     public_ack: str
     follow_up: str
     caption_match: str = ""  # normalised
+    whole_comment: bool = False
 
 
 def normalise(text: str) -> str:
@@ -109,12 +113,15 @@ def _parse_reply(
     mode = spec.get("mode", "fixed")
     if mode not in _MODES:
         raise ValueError(f"'mode' must be one of {', '.join(_MODES)}")
+    whole_comment = spec.get("whole_comment", False)
+    if not isinstance(whole_comment, bool):
+        raise ValueError("'whole_comment' must be true or false")
     reply = ContentReply(
         content_id=content_id, language=language, accounts=accounts[language],
         keywords=tuple(k.lower() for k in _texts(spec, "keywords")), posts=_texts(spec, "posts"),
         use_ai=mode == "ai", dm_text=_text(spec, "dm_text"), image_urls=_texts(spec, "image_urls"),
         public_ack=_text(spec, "public_ack"), follow_up=_text(spec, "follow_up"),
-        caption_match=normalise(_text(spec, "caption_match")),
+        caption_match=normalise(_text(spec, "caption_match")), whole_comment=whole_comment,
     )
     if "caption_match" in spec and not reply.caption_match:
         raise ValueError("'caption_match' is empty")

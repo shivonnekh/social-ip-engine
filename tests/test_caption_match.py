@@ -297,3 +297,46 @@ async def test_the_memory_is_bounded(graph, monkeypatch):
     for post in ("1", "2", "3"):
         await meta_client.get_post_caption(post, platform="instagram", account_id=EN_IG)
     assert [post for _, post in meta_client._captions] == ["2", "3"]
+
+
+@pytest.fixture
+def answers(monkeypatch):
+    content = [
+        *_pair("en", ["yes", "yes it did"], ["no", "nope"]),
+        *_pair("yue", ["yes", "有"], ["no", "冇", "沒有"]),
+        *_pair("es", ["sí"], ["no"]),
+    ]
+    for entry in content:
+        for spec in entry["replies"].values():
+            spec["whole_comment"] = True
+    _use(monkeypatch, content)
+
+
+@pytest.mark.parametrize("account,text,expected", [
+    (EN_IG, "YES!! 🎉", "yes-en"),
+    (EN_IG, " No. ", "no-en"),
+    (EN_IG, "ＹＥＳ", "yes-en"),
+    (EN_IG, "Yes, it did!", "yes-en"),
+    (HK_IG, "有！", "yes-yue"),
+    (HK_IG, "沒有😭", "no-yue"),
+    (HK_IG, "yes", "yes-yue"),
+    (ES_IG, "Si", "yes-es"),
+    (ES_IG, "¡SÍ!", "yes-es"),
+    (EN_IG, "No, yes it was", ""),
+    (EN_IG, "yes but no reply", ""),
+    (EN_IG, "👀", ""),
+    (EN_IG, "", ""),
+    (HK_IG, "未有", ""),
+    (HK_IG, "有冇價錢", ""),
+    (ES_IG, "si me ayudan", ""),
+    (ES_IG, "No, si ya está", ""),
+])
+def test_a_whole_comment_answer_is_the_only_thing_said(answers, account, text, expected):
+    assert _id(text, account=account) == expected
+
+
+def test_whole_comment_must_be_true_or_false():
+    entry = _pair("en", ["yes"], ["no"])[0]
+    entry["replies"]["en"]["whole_comment"] = "yes"
+    replies, problems = content_ctas.parse([entry], registry.get("ria"))
+    assert replies == () and "whole_comment" in problems[0]
